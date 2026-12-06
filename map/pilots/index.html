@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TurbulenceWatch: live turbulence maps and your flight's forecast</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/topojson-client@3"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#F2F5FA;--card:#fff;--ink:#101828;--muted:#475467;--line:#E4E7EC;--accent:#0B5FD9;--on:#fff;--chip:#E1EBFB;--chipink:#0B3F94;
+  --nav:#14315F;--navink:#fff;--navsub:#C5D5F2;--land:#fff;--sea:#DCE6F2;--stroke:#9AA7B8;--field:#fff;
+  --smooth:#1E9E4A;--light:#B38F00;--mod:#E8730C;--sev:#C2261D;--ext:#8E44C7;--none:#B8C2CC;--flown:#DFE5EA;--low:#D4A800;--wind:#2E9C8A}
+@media(prefers-color-scheme:dark){:root{--bg:#0B1426;--card:#16223B;--ink:#fff;--muted:#AEBBD4;--line:#2A3A5E;--accent:#5AA2FF;--on:#06101F;--chip:#22335A;--chipink:#CFE0FF;
+  --nav:#060D1A;--land:#1B2A47;--sea:#0B1426;--stroke:#4A5F8C;--field:#0F1A30;
+  --smooth:#3DDC84;--light:#F2D04A;--mod:#FFA24A;--sev:#FF6B61;--ext:#C99BF0;--none:#5C6B88;--flown:#33425F;--low:#F2D04A;--wind:#5FD0BD}}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,system-ui,"Segoe UI",Inter,sans-serif}
+header{background:var(--nav);color:var(--navink);position:sticky;top:0;z-index:1000}
+.bar{max-width:1500px;margin:0 auto;padding:12px 18px;display:flex;align-items:center;gap:22px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:1.2rem;letter-spacing:-.02em;color:var(--navink);text-decoration:none}
+nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
+nav a{color:var(--navsub);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 12px;border-radius:10px}
+nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
+.pill{background:#fff;color:#14315F;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:999px;text-decoration:none}
+main{max-width:1500px;margin:0 auto;padding:0 18px 18px}
+.herowrap{background:linear-gradient(90deg,rgba(8,20,45,.82),rgba(8,20,45,.45) 38%,rgba(8,20,45,0) 62%),url(/hero.jpg) center 55%/cover no-repeat #3b5f8f;color:#fff}
+@media(max-width:900px){.herowrap{background:linear-gradient(180deg,rgba(8,20,45,.65),rgba(8,20,45,.75)),url(/hero.jpg) 62% 50%/cover no-repeat #3b5f8f}}
+.hero{max-width:1500px;margin:0 auto;padding:96px 18px 72px;min-height:calc(100vh - 60px);text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
+.herowrap .lede,.herowrap .trust{color:#E3E8F2}
+.herowrap .card{color:var(--ink)}
+.kicker{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+h1{margin:0 0 16px;font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;letter-spacing:-.03em;max-width:13ch}
+.lede{margin:0 0 30px;font-size:clamp(1.1rem,1.8vw,1.4rem);color:var(--muted);max-width:34rem}
+.card{background:var(--card);border-radius:22px;overflow:hidden;box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06)}
+.flight{padding:24px;width:100%;max-width:600px;text-align:left}
+.flight h2{margin:0 0 14px;font-size:1.25rem}
+form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:5px}
+input,button{font:inherit}
+input{padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)}
+input:focus{outline:0;border-color:var(--accent)}
+input#no{width:9.5rem;font-weight:700;font-size:1.05rem}input#no,input#from,input#to{text-transform:uppercase}
+button{cursor:pointer}
+form>button{background:var(--accent);color:var(--on);border:0;font-weight:700;padding:13px 20px;border-radius:14px;min-height:50px}
+details.more{flex-basis:100%;font-size:.9rem;color:var(--muted)}
+details.more summary{cursor:pointer;font-weight:600;padding:6px 0}
+details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
+#status{margin:16px 0 0;font-weight:700;font-size:1.1rem}
+#sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
+#bar{display:flex;height:26px;border-radius:13px;overflow:hidden;margin-top:14px;gap:2px}
+#bar div{height:100%}
+#ticks{display:flex;justify-content:space-between;font-size:.8rem;color:var(--muted);margin-top:6px}
+#segs{margin:10px 0 0;padding:0;list-style:none;font-size:.92rem}
+#segs li{padding:4px 0}
+.dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.sec{padding:72px 0 24px;scroll-margin-top:40px;text-align:center}
+.sec h2{margin:0 auto;font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.1;letter-spacing:-.025em}
+.sec p{margin:14px auto 0;color:var(--muted);font-size:1.15rem;max-width:42rem}
+.trust{margin:18px 0 0;font-size:.9rem;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:18px}
+.tile{background:var(--card);border-radius:28px;padding:30px 28px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06)}
+.tile h3{margin:14px 0 8px;font-size:1.45rem;line-height:1.12;letter-spacing:-.02em}
+.tile p{margin:0;color:var(--muted)}
+.tile .n{font-size:.8rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.tile ul{margin:14px 0 0;padding:0;list-style:none}
+.tile li{padding:9px 0;border-top:1px solid var(--line)}
+.ico{width:48px;height:48px;border-radius:14px;background:var(--chip);display:flex;align-items:center;justify-content:center}
+.ico svg{width:24px;height:24px;fill:none;stroke:var(--chipink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tag{display:inline-block;font-size:.75rem;font-weight:700;padding:4px 10px;border-radius:999px;background:var(--chip);color:var(--chipink);margin-left:8px;vertical-align:middle}
+.scale{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}
+.scale .tile{padding:24px}
+.scale b{display:block;font-size:1.25rem;margin:10px 0 4px}
+.chip{width:44px;height:10px;border-radius:5px}
+.dark{background:var(--nav);color:#fff}.dark p,.dark li{color:#C5D5F2}.dark li{border-color:rgba(255,255,255,.16)}.dark .n{color:#3DDC84}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:36px 28px;text-align:center;padding-top:8px}
+.how h3{margin:20px 0 8px;font-size:1.4rem;letter-spacing:-.02em;line-height:1.15}
+.how p{margin:0 auto;color:var(--muted);max-width:21rem}
+.il{width:190px;height:190px}
+.il .bg{fill:var(--chip);stroke:var(--ink);stroke-width:2.5}.il .rim{fill:none;stroke:var(--ink);stroke-width:2.5}
+.il .solid{fill:var(--ink)}.il .ring{fill:var(--card);stroke:var(--ink);stroke-width:2.5}
+.il .dash{fill:none;stroke:var(--accent);stroke-width:4;stroke-linecap:round;stroke-dasharray:1 9}
+.il .tape line,.il .thin{stroke:var(--ink);stroke-width:1.5;opacity:.55}.il .dot{stroke-dasharray:2 5}
+.il text{font:600 13px system-ui;fill:var(--ink)}.il .tape text{font-size:15px;font-weight:700}
+.il .frame{fill:none;stroke:var(--accent);stroke-width:3}
+.il .land{fill:var(--card);stroke:var(--ink);stroke-width:2}
+.il .amod{fill:var(--mod)}.il .asev{fill:var(--sev)}
+.il .rs,.il .rm{fill:none;stroke-width:6;stroke-linecap:round;stroke:var(--smooth)}.il .rm{stroke:var(--mod);stroke-width:7}
+.il .tagbox{fill:var(--card);stroke:var(--ink);stroke-width:1.5}.il .sm{fill:var(--smooth)}.il .md{fill:var(--mod)}.il .tag{font-weight:800;font-size:12.5px}.il .alt{font-size:12px;opacity:.8}
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+.tile,.how>div{transition:transform .25s ease,box-shadow .25s ease}
+.tile:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(16,24,40,.08),0 18px 40px rgba(16,24,40,.14)}
+.how>div:hover .il{transform:scale(1.05)}.il{transition:transform .3s ease}
+form>button,.pill{transition:transform .15s ease,filter .15s ease}form>button:hover,.pill:hover{transform:translateY(-1px);filter:brightness(1.1)}
+header{background:color-mix(in srgb,var(--nav) 82%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+.hero h1,.hero .lede,.hero .flight,.hero .trust{animation:up .9s cubic-bezier(.2,.7,.2,1) both}.hero .lede{animation-delay:.1s}.hero .flight{animation-delay:.2s}.hero .trust{animation-delay:.3s}
+@keyframes up{from{opacity:0;transform:translateY(24px)}}
+@media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero *{animation:none!important}html{scroll-behavior:auto}}
+.mapwrap{position:relative}
+.open{position:absolute;right:14px;top:14px;z-index:500;background:var(--card);color:var(--ink);font-weight:700;font-size:.85rem;padding:9px 14px;border-radius:999px;text-decoration:none;box-shadow:0 2px 10px rgba(16,24,40,.2)}
+.open::after{content:" \2197"}
+body:not([data-full]) .map{cursor:pointer}
+body:not([data-full]) .mapwrap:hover .open{background:var(--accent);color:var(--on)}
+.back,.fullonly{display:none}
+body[data-full] .herowrap,body[data-full] .sec,body[data-full] .how,body[data-full] .tiles,body[data-full] .scale,body[data-full] footer,body[data-full] .open{display:none}
+body[data-full] .back{display:inline-block;margin:16px 0 12px;font-weight:700;color:var(--accent);text-decoration:none}
+body[data-full] .fullonly{display:block}
+body[data-full] .maps{display:block}
+body[data-full] main>.card,body[data-full] .maps>.card{display:none}
+body[data-full="us"] #card-us,body[data-full="pilots"] #pilots,body[data-full="world"] #card-world{display:block}
+body[data-full] .map{height:calc(100vh - 290px);min-height:380px}
+.ghost{background:transparent;border:0;color:#fff;font-weight:700;font-size:.95rem;padding:10px 12px;border-radius:10px}
+.ghost:hover{background:rgba(255,255,255,.12)}
+dialog{border:0;border-radius:24px;padding:0;background:var(--card);color:var(--ink);width:min(420px,92vw);box-shadow:0 30px 80px rgba(6,13,26,.45)}
+dialog::backdrop{background:rgba(6,13,26,.55);backdrop-filter:blur(4px)}
+#af{flex-direction:column;align-items:stretch;gap:14px;padding:30px;position:relative}
+#af h2{margin:0;font-size:1.6rem;letter-spacing:-.02em}
+.asub,.asw{margin:0;color:var(--muted);font-size:.95rem}.asw a{color:var(--accent);font-weight:700}
+.aerr{margin:0;color:var(--sev);font-weight:600;font-size:.9rem;min-height:1.2em}
+#af .x{position:absolute;right:14px;top:12px;background:transparent;color:var(--muted);border:0;font-size:1.6rem;min-height:0;padding:4px 10px}
+#mine{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);font-weight:600}
+#mine .fl{display:inline-flex;align-items:center;background:var(--chip);color:var(--chipink);border-radius:999px;font-weight:700}
+#mine .fl button{background:transparent;border:0;color:inherit;font-weight:700;padding:8px 4px 8px 13px}
+#mine .fl button+button{padding:8px 11px 8px 4px;opacity:.6}
+#watch{margin-top:14px;background:var(--chip);color:var(--chipink);border:0;font-weight:700;padding:11px 18px;border-radius:999px}
+#watch.on{background:var(--smooth);color:#fff}
+.bill{margin-top:22px}
+.price{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px}.price small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
+.dark .price small{color:#C5D5F2}
+.buy{margin-top:20px;width:100%;background:var(--accent);color:var(--on);border:0;font-weight:700;padding:13px 18px;border-radius:14px}
+.dark .buy{background:#3DDC84;color:#06101F}
+.pnote{text-align:center;color:var(--muted);margin:18px 0 0;min-height:1.4em}
+details.q{border-top:1px solid var(--line);padding:18px 4px;max-width:820px;margin:0 auto;text-align:left}
+details.q summary{cursor:pointer;font-weight:700;font-size:1.1rem}
+details.q p{margin:10px 0 0;color:var(--muted)}
+.maps{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+@media(max-width:900px){.maps{grid-template-columns:1fr}}
+.card h3{margin:0;padding:16px 20px 12px;font-size:1.1rem}
+.map{height:500px;background:var(--sea);isolation:isolate}
+.foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 20px 16px;font-size:.84rem;color:var(--muted)}
+.foot b{font-weight:700}
+.sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
+.hours{display:inline-flex;gap:6px}
+.hours button{background:var(--chip);color:var(--chipink);border:0;padding:8px 13px;font-weight:700;font-size:.84rem;border-radius:999px}
+.hours button.on{background:var(--accent);color:var(--on)}
+.pr{font:700 15px/1 system-ui;text-align:center;white-space:nowrap}
+.pr small{display:block;font:600 9px/1.1 system-ui}
+.plane{font-size:22px;line-height:22px;text-align:center}
+.leaflet-container{font:inherit;background:var(--sea)}
+footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
+.fin{max-width:1500px;margin:0 auto;padding:56px 18px 28px}
+.fcols{display:grid;grid-template-columns:1.6fr repeat(4,1fr);gap:32px}
+@media(max-width:900px){.fcols{grid-template-columns:1fr 1fr}.fbrand{grid-column:1/-1}}
+.fcols b{display:block;color:#fff;font-size:.8rem;letter-spacing:.08em;text-transform:uppercase;margin-bottom:12px}
+.fcols div>a:not(.brand){display:block;color:#C5D5F2;text-decoration:none;padding:6px 0}
+.fcols div>a:not(.brand):hover{color:#fff}
+.fbrand p{margin:12px 0 0;max-width:18rem}
+.fnote{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-size:.8rem}
+.fnote a{color:inherit}
+</style>
+</head>
+<body>
+<header><div class="bar">
+  <a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="#3DDC84"/><path d="M3.5 24.5 C9 21.5 15 26 26.5 22" fill="none" stroke="#06101F" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><g transform="translate(15.5 12) rotate(-16) scale(.82) translate(-15 -14)" fill="#06101F"><path d="M5 14 C5 13.2 6 12.8 7 12.8 L21 12.8 C23.5 12.8 25.5 13.5 25.5 14 C25.5 14.5 23.5 15.2 21 15.2 L7 15.2 C6 15.2 5 14.8 5 14 Z"/><path d="M12.5 13 L10 6 L12.3 6 L18.5 13 Z M12.5 15 L10 22 L12.3 22 L18.5 15 Z M6.3 13 L5.2 9.8 L6.9 9.8 L9.2 13 Z M6.3 15 L5.2 18.2 L6.9 18.2 L9.2 15 Z"/></g></svg>TurbulenceWatch</a>
+  <nav><a href="/#us">US map</a><a href="/#world">World map</a><a href="/#how">How it works</a><a href="/#plans">Plans</a></nav>
+  <button class="ghost" id="acct" type="button">Sign in</button>
+  <a class="pill" href="/#top">Check my flight</a>
+</div></header>
+<dialog id="auth"><form id="af" method="dialog">
+  <button class="x" type="button" id="ax" aria-label="Close">×</button>
+  <h2 id="at">Sign in</h2>
+  <p class="asub" id="as">Sign in to save flights and get alerts.</p>
+  <label>Email<input id="ae" type="email" autocomplete="email" required></label>
+  <label>Password<input id="ap" type="password" autocomplete="current-password" minlength="8" required></label>
+  <p class="aerr" id="aerr" role="alert"></p>
+  <button id="ago">Sign in</button>
+  <p class="asw"><span id="aq">New here?</span> <a href="#" id="asw">Create an account</a></p>
+</form></dialog>
+<div class="herowrap" id="top">
+<div class="hero">
+    <h1>Turbulence forecast for your flight</h1>
+  <p class="lede">Enter a flight number to see where its route crosses forecast turbulence, what time you get there and how long it lasts.</p>
+  <section class="card flight">
+    <form id="f">
+      <label>Flight number<input id="no" placeholder="UA 1494" required></label>
+      <label>Date<input id="date" type="date" required></label>
+      <button>See my forecast</button>
+      <details class="more"><summary>Flight not found? Add the route yourself</summary><div>
+        <label>From<input id="from" placeholder="SFO" size="5"></label>
+        <label>To<input id="to" placeholder="JFK" size="5"></label>
+        <label>Departure time (your local time)<input id="time" type="time" required></label>
+      </div></details>
+    </form>
+    <div id="mine" hidden></div>
+    <p id="status">Try it with any US flight today or tomorrow.</p>
+    <p id="sub"></p>
+    <div id="bar" hidden></div><div id="ticks" hidden></div>
+    <ul id="segs"></ul>
+    <button id="watch" type="button" hidden>Watch this flight</button>
+  </section>
+  <p class="trust">Uses Aviation Weather Center advisories, pilot reports and the flight plan your airline files.</p>
+</div>
+</div>
+<main>
+<a class="back" href="/#us">← All maps</a>
+<div class="sec" id="how"><h2>How we work out your forecast</h2><p>Four things go into every flight forecast.</p></div>
+<div class="how">
+  <div><svg class="il" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="96"/>
+    <path class="dash" d="M38 150 C70 170 80 120 104 104 C128 88 136 60 164 52"/><circle class="ring" cx="38" cy="150" r="9"/><circle class="solid" cx="38" cy="150" r="3.5"/><circle class="ring" cx="164" cy="52" r="9"/><circle class="solid" cx="164" cy="52" r="5.5"/>
+    <g class="solid"><g transform="scale(2.2) translate(-15 -14)"><path d="M5 14 C5 13.2 6 12.8 7 12.8 L21 12.8 C23.5 12.8 25.5 13.5 25.5 14 C25.5 14.5 23.5 15.2 21 15.2 L7 15.2 C6 15.2 5 14.8 5 14 Z"/><path d="M12.5 13 L10 6 L12.3 6 L18.5 13 Z M12.5 15 L10 22 L12.3 22 L18.5 15 Z M6.3 13 L5.2 9.8 L6.9 9.8 L9.2 13 Z M6.3 15 L5.2 18.2 L6.9 18.2 L9.2 15 Z"/></g><animateMotion dur="6s" repeatCount="indefinite" rotate="auto" keyPoints="0;1;1" keyTimes="0;.8;1" calcMode="linear" path="M38 150 C70 170 80 120 104 104 C128 88 136 60 164 52"/></g></svg>
+    <h3>The filed route</h3><p>We take the flight plan your airline filed with air traffic control, so the forecast follows the path the aircraft will fly, not a straight line between two airports.</p></div>
+  <div><svg class="il" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="c2"><circle cx="100" cy="100" r="95"/></clipPath></defs><circle class="bg" cx="100" cy="100" r="96"/>
+    <g clip-path="url(#c2)"><g class="tape"><line x1="78" x2="92" y1="220" y2="220"/><line x1="78" x2="86" y1="205" y2="205"/><line x1="78" x2="92" y1="190" y2="190"/><line x1="78" x2="86" y1="175" y2="175"/><line x1="78" x2="92" y1="160" y2="160"/><line x1="78" x2="86" y1="145" y2="145"/><line x1="78" x2="92" y1="130" y2="130"/><line x1="78" x2="86" y1="115" y2="115"/><line x1="78" x2="92" y1="100" y2="100"/><line x1="78" x2="86" y1="85" y2="85"/><line x1="78" x2="92" y1="70" y2="70"/><line x1="78" x2="86" y1="55" y2="55"/><line x1="78" x2="92" y1="40" y2="40"/><line x1="78" x2="86" y1="25" y2="25"/><line x1="78" x2="92" y1="10" y2="10"/><line x1="78" x2="86" y1="-5" y2="-5"/><line x1="78" x2="92" y1="-20" y2="-20"/><text x="100" y="224">30,000</text><text x="100" y="194">31,000</text><text x="100" y="164">32,000</text><text x="100" y="134">33,000</text><text x="100" y="104">34,000</text><text x="100" y="74">35,000</text><text x="100" y="44">36,000</text><text x="100" y="14">37,000</text><text x="100" y="-16">38,000</text><animateTransform attributeName="transform" type="translate" dur="7s" repeatCount="indefinite" values="0 -120;0 0;0 0;0 -120" keyTimes="0;.45;.9;1" calcMode="spline" keySplines=".3 0 .2 1;0 0 1 1;.4 0 .6 1"/></g>
+    <line class="thin" x1="4" x2="196" y1="100" y2="100"/><rect class="frame" x="94" y="86" width="76" height="28" rx="6"/></g><circle class="rim" cx="100" cy="100" r="96"/></svg>
+    <h3>Your cruising altitude</h3><p>Turbulence sits in layers, so the same spot can be rough at 30,000 ft and calm at 36,000. We check the altitude your flight is filed to cruise at.</p></div>
+  <div><svg class="il" viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="c3"><circle cx="100" cy="100" r="95"/></clipPath></defs><circle class="bg" cx="100" cy="100" r="96"/>
+    <g clip-path="url(#c3)"><path class="land" d="M-10 70 C30 50 70 62 110 54 C150 46 180 60 215 52 L215 150 C180 162 160 140 130 152 C100 164 70 150 40 160 C20 166 0 150 -10 156 Z"/>
+    <path class="amod" d="M70 62 L132 56 L150 96 L112 122 L66 104 Z"><animate attributeName="opacity" dur="3.5s" repeatCount="indefinite" values=".9;.45;.9"/></path>
+    <path class="asev" d="M96 76 L124 74 L128 96 L104 102 Z"><animate attributeName="opacity" dur="3.5s" repeatCount="indefinite" values=".5;.95;.5"/></path>
+    <path class="rs" d="M14 128 C40 124 54 112 70 104"/><path class="rm" d="M70 104 C96 92 120 84 148 82"/><path class="rs" d="M148 82 C164 80 178 82 196 78"/>
+    <circle class="solid" r="5"><animateMotion dur="5s" repeatCount="indefinite" path="M14 128 C40 124 54 112 70 104 C96 92 120 84 148 82 C164 80 178 82 196 78"/></circle></g><circle class="rim" cx="100" cy="100" r="96"/></svg>
+    <h3>Official aviation weather</h3><p>Each stretch of the route is compared with the Aviation Weather Center's turbulence advisories and storm warnings for the time you will be there. Pilots and dispatchers are briefed on the same products.</p></div>
+  <div><svg class="il" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="96"/>
+    <line class="thin dot" x1="24" x2="176" y1="84" y2="84"/><line class="thin dot" x1="24" x2="176" y1="142" y2="142"/>
+    <g><g class="solid" transform="translate(44 70) scale(1.5) translate(-15 -14)"><path d="M5 14 C5 13.2 6 12.8 7 12.8 L21 12.8 C23.5 12.8 25.5 13.5 25.5 14 C25.5 14.5 23.5 15.2 21 15.2 L7 15.2 C6 15.2 5 14.8 5 14 Z"/><path d="M12.5 13 L10 6 L12.3 6 L18.5 13 Z M12.5 15 L10 22 L12.3 22 L18.5 15 Z M6.3 13 L5.2 9.8 L6.9 9.8 L9.2 13 Z M6.3 15 L5.2 18.2 L6.9 18.2 L9.2 15 Z"/></g><rect class="tagbox" x="70" y="54" width="92" height="24" rx="6"/><text class="tag sm" x="80" y="71">∅ SMOOTH</text><text class="alt" x="116" y="100">37,000 ft</text>
+      <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;1;1;0" keyTimes="0;.1;.92;1"/></g>
+    <g><g class="solid" transform="translate(156 128) scale(-1.5 1.5) translate(-15 -14)"><path d="M5 14 C5 13.2 6 12.8 7 12.8 L21 12.8 C23.5 12.8 25.5 13.5 25.5 14 C25.5 14.5 23.5 15.2 21 15.2 L7 15.2 C6 15.2 5 14.8 5 14 Z"/><path d="M12.5 13 L10 6 L12.3 6 L18.5 13 Z M12.5 15 L10 22 L12.3 22 L18.5 15 Z M6.3 13 L5.2 9.8 L6.9 9.8 L9.2 13 Z M6.3 15 L5.2 18.2 L6.9 18.2 L9.2 15 Z"/></g><rect class="tagbox" x="34" y="112" width="100" height="24" rx="6"/><text class="tag md" x="42" y="129">⌃ MODERATE</text><text class="alt" x="84" y="158">34,000 ft</text>
+      <animate attributeName="opacity" dur="7s" repeatCount="indefinite" values="0;0;1;1;0" keyTimes="0;.3;.4;.92;1"/></g></svg>
+    <h3>Live pilot reports</h3><p>Crews radio in what they are feeling. Reports near your route from the last two hours are shown beside the forecast, so you can see what the air is doing right now.</p></div>
+</div>
+
+<div class="sec" id="us"><h2>Turbulence over the United States</h2><p>Current G-AIRMET and SIGMET areas with live radar, next to turbulence reports radioed in by pilots in the last two hours. The time buttons step the advisories up to nine hours ahead.</p></div>
+<div class="maps">
+  <section class="card" id="card-us">
+    <h3>Advisory areas and radar</h3>
+    <div class="mapwrap"><div id="m1" class="map"></div><a class="open" href="/map/us">Open map</a></div>
+    <div class="foot">
+      <span class="hours" id="hours"></span>
+      <span><i class="sw" style="background:var(--sev)"></i><b>Significant</b></span>
+      <span><i class="sw" style="background:var(--mod)"></i>Moderate, 18,000 ft and above</span>
+      <span><i class="sw" style="background:var(--low)"></i>Moderate, below 18,000 ft</span>
+      <span><i class="sw" style="background:var(--wind)"></i>Wind shear, surface wind</span>
+      <label style="white-space:nowrap;display:inline-flex;flex-direction:row;align-items:center;gap:6px"><input type="checkbox" id="radar" checked style="width:auto;padding:0"> Rain radar</label>
+      <span id="valid"></span>
+    </div>
+  </section>
+  <section class="card" id="pilots" style="scroll-margin-top:70px">
+    <h3>Pilot reports (PIREPs)</h3>
+    <div class="mapwrap"><div id="m2" class="map"></div><a class="open" href="/map/pilots">Open map</a></div>
+    <div class="foot">
+      <span style="color:var(--smooth)"><b>∅</b> Smooth</span><span style="color:var(--light)"><b>⌃</b> Light</span>
+      <span style="color:var(--mod)"><b>⌃</b> Moderate</span><span style="color:var(--sev)"><b>⌃</b> Severe</span>
+      <span style="color:var(--ext)"><b>⌃</b> Extreme</span><span>Number = altitude in hundreds of feet</span>
+      <span id="pvalid"></span>
+    </div>
+  </section>
+</div>
+<div class="sec" id="world"><h2>Worldwide turbulence forecast</h2><p>The World Area Forecast System grid that airlines plan with, at 24,000 to 39,000 ft and up to 24 hours ahead.</p></div>
+<section class="card" id="card-world">
+  <h3 class="fullonly">Worldwide turbulence forecast</h3>
+  <div class="mapwrap"><div id="m3" class="map"></div><a class="open" href="/map/world">Open map</a></div>
+  <div class="foot">
+    <span class="hours" id="wlevels"></span>
+    <span class="hours" id="whours"></span>
+    <span><i class="sw" style="width:120px;background:linear-gradient(90deg,#ccff99,#d6f400,#ffcc00,#ff8e00,#ff6600,#cc0000)"></i>Light to severe</span>
+    <span id="wvalid"></span>
+  </div>
+</section>
+
+<div class="sec" id="offer"><h2>What a flight forecast includes</h2><p>A map shows where turbulence is. A flight forecast works out whether your aircraft will be in it.</p></div>
+<div class="tiles">
+  <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12 L21 12 M3 8 L3 16 M21 8 L21 16"/></svg></div><h3>A ride bar, gate to gate</h3><p>One bar for the whole flight. Green is smooth; orange and red mark the stretches where turbulence is forecast.</p></div>
+  <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7 L12 12 L15.5 14"/></svg></div><h3>Times for each stretch</h3><p>Each stretch of the flight shows when you reach it and how long it lasts, so you know when to expect the seatbelt sign.</p></div>
+  <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 12 A8 8 0 0 1 18 7 M20 4 L20 8 L16 8 M20 12 A8 8 0 0 1 6 17 M4 20 L4 16 L8 16"/></svg></div><h3>Updates until landing</h3><p>Weather moves and routes change. The forecast refreshes on its own, and once you are airborne it follows the plane's live position.</p></div>
+  <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 10 A6 6 0 0 1 18 10 L18 15 L20 17 L4 17 L6 15 Z M10 20 L14 20"/></svg></div><h3>Alerts<span class="tag">Coming with the app</span></h3><p>A notification when the turbulence forecast for your flight changes, when the flight is delayed, or when the gate changes.</p></div>
+</div>
+
+<div class="sec" id="colours"><h2>What the colours mean</h2></div>
+<div class="scale">
+  <div class="tile"><div class="chip" style="background:var(--smooth)"></div><b>Smooth</b><p>No advisory covers this stretch at your altitude.</p></div>
+    <div class="tile"><div class="chip" style="background:var(--mod)"></div><b>Moderate</b><p>Noticeable bumps. Drinks can spill and walking is difficult.</p></div>
+  <div class="tile"><div class="chip" style="background:var(--sev)"></div><b>Significant</b><p>Strong turbulence or storms. Pilots usually route around these.</p></div>
+  <div class="tile"><div class="chip" style="background:var(--none)"></div><b>No forecast yet</b><p>Too far ahead for an advisory. Check again closer to departure.</p></div>
+</div>
+
+<div class="sec" id="plans"><h2>Plans</h2><p>The maps are free. Track one flight for $4.99, or subscribe if you fly often.</p>
+  <div class="hours bill" id="bill"><button class="on" data-b="m" type="button">Monthly</button><button data-b="y" type="button">Annual</button></div></div>
+<div class="tiles plans">
+  <div class="tile"><div class="n">Free</div><div class="price">$0</div><p>All three maps, always.</p>
+    <ul><li>US turbulence areas and storm warnings</li><li>Pilot reports from the last two hours</li><li>World turbulence at four altitudes</li><li>Rain radar and time steps</li></ul></div>
+  <div class="tile"><div class="n">Single flight</div><div class="price">$4.99<small>one time</small></div><p>For one trip. No subscription.</p>
+    <ul><li>Everything in Free</li><li>Forecast and tracking for one flight</li><li>Updates until landing</li><li>Alerts for turbulence changes, delays and gate changes</li></ul>
+    <button class="buy" type="button" data-plan="single">Track one flight</button></div>
+  <div class="tile"><div class="n">Traveler</div><div class="price"><span data-m="$5.99" data-y="$49.99">$5.99</span><small data-m="/month" data-y="/year">/month</small></div><p>For a few trips a month.</p>
+    <ul><li>Everything in Free</li><li><span data-m="3 flight forecasts a month" data-y="36 flight forecasts a year">3 flight forecasts a month</span></li><li>Filed route and cruising altitude</li><li>Ride bar from gate to gate</li></ul>
+    <button class="buy" type="button" data-plan="trip">Choose Traveler</button></div>
+  <div class="tile dark"><div class="n">Frequent Flyer</div><div class="price"><span data-m="$9.99" data-y="$79.99">$9.99</span><small data-m="/month" data-y="/year">/month</small></div><p>For people who fly every week.</p>
+    <ul><li>Everything in Traveler</li><li>Unlimited flight forecasts</li><li>Watch flights: updates until landing</li><li>Alerts for turbulence changes, delays and gate changes</li></ul>
+    <button class="buy" type="button" data-plan="frequent">Choose Frequent Flyer</button></div>
+</div>
+<p class="pnote" id="pnote" role="status"></p>
+</main>
+<footer><div class="fin">
+  <div class="fcols">
+    <div class="fbrand"><a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><rect width="30" height="30" rx="8" fill="#3DDC84"/><path d="M3.5 24.5 C9 21.5 15 26 26.5 22" fill="none" stroke="#06101F" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/><g transform="translate(15.5 12) rotate(-16) scale(.82) translate(-15 -14)" fill="#06101F"><path d="M5 14 C5 13.2 6 12.8 7 12.8 L21 12.8 C23.5 12.8 25.5 13.5 25.5 14 C25.5 14.5 23.5 15.2 21 15.2 L7 15.2 C6 15.2 5 14.8 5 14 Z"/><path d="M12.5 13 L10 6 L12.3 6 L18.5 13 Z M12.5 15 L10 22 L12.3 22 L18.5 15 Z M6.3 13 L5.2 9.8 L6.9 9.8 L9.2 13 Z M6.3 15 L5.2 18.2 L6.9 18.2 L9.2 15 Z"/></g></svg>TurbulenceWatch</a><p>Turbulence forecasts for the flight you are on.</p></div>
+    <div><b>Product</b><a href="/#top">Check my flight</a><a href="/#us">US turbulence map</a><a href="/#pilots">Pilot reports</a><a href="/#world">World map</a><a href="/#plans">Plans</a></div>
+    <div><b>Learn</b><a href="/#how">How it works</a><a href="/#colours">What the colours mean</a><a href="/#offer">What a forecast includes</a></div>
+    <div><b>Company</b><a href="#">About</a><a href="#">Contact</a><a href="#">Support</a></div>
+    <div><b>Legal</b><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></div>
+  </div>
+  <div class="fnote"><span>© 2026 TurbulenceWatch. All rights reserved.</span><span>For passenger information only. Not for flight planning or navigation.</span><span>Photo: Julian Herzog, <a href="https://commons.wikimedia.org/wiki/File:Airbus_A350-941_F-WWCF_MSN002_ILA_Berlin_2016_17.jpg">CC BY 4.0</a></span></div>
+</div></footer>
+<script>
+/* The API runs on AWS Lambda; the local dev server (127.0.0.1) serves the same paths itself. */
+const API = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : 'https://fdpxpxc4klpkmi4ag6s6dqgmge0rhbeq.lambda-url.us-east-1.on.aws';
+/* Offline: sw.js keeps the last copy of the page, maps and any flight already looked up. */
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+const FULL = (location.pathname.match(/^\/map\/(us|pilots|world)\/?$/) || [])[1];
+if (FULL) document.body.dataset.full = FULL;
+{ const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
+  document.querySelectorAll(FULL ? 'x-none' : '.sec, .tile, .how > div, main > .card, .maps > .card, details.q').forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (el.matches('.tile, .how > div') ? (Array.prototype.indexOf.call(el.parentNode.children, el) * 90) : 0) + 'ms'; io.observe(el); }); }
+if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('svg.il').forEach(s => { s.setCurrentTime(3.3); s.pauseAnimations(); });
+const $ = id => document.getElementById(id);
+const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const mk = id => { const m = L.map(id, Object.assign({zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false}, FULL ? {} : {scrollWheelZoom: false, dragging: false, zoomControl: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false})).setView([38.5, -96.5], 4.25);
+  if (!FULL) m.getContainer().addEventListener('click', () => { location.href = '/map/' + {m1: 'us', m2: 'pilots', m3: 'world'}[id] + location.search; });
+  m.createPane('base').style.zIndex = 300; return m; };
+const m1 = mk('m1'), m2 = mk('m2'), m3 = mk('m3').setView([25, 0], FULL ? 2.5 : 1.75);
+/* Plain outline base map (countries, then US states), no tile service needed. */
+Promise.all(['world-atlas@2/countries-110m.json', 'us-atlas@3/states-10m.json'].map(u => fetch('https://cdn.jsdelivr.net/npm/' + u).then(r => r.json())))
+  .then(([w, us]) => [m1, m2, m3].forEach(m => {
+    const st = {pane: 'base', interactive: false, style: {color: css('--stroke'), weight: 1, fillColor: css('--land'), fillOpacity: 1}};
+    L.geoJSON(topojson.feature(w, w.objects.countries), st).addTo(m);
+    L.geoJSON(topojson.feature(us, us.objects.states), st).addTo(m); }));
+const gArea = L.layerGroup().addTo(m1), gPirep = L.layerGroup().addTo(m2);
+const gRoute = [L.layerGroup().addTo(m1), L.layerGroup().addTo(m2), L.layerGroup().addTo(m3)];
+/* World turbulence forecast: one image per altitude and time from the Aviation Weather Center, via our server. */
+m3.createPane('world').style.zIndex = 350;
+const WLEVELS = [['393', '24,000 ft'], ['301', '30,000 ft'], ['250', '34,000 ft'], ['197', '39,000 ft']];
+let wLevel = '250', wAhead = 0;
+const world = L.imageOverlay('', [[-75.940536, -179.983902], [75.940536, 179.983902]], {pane: 'world', opacity: .8}).addTo(m3);
+async function drawWorld() {
+  $('wlevels').innerHTML = WLEVELS.map(([v, t]) => `<button type="button" class="${v === wLevel ? 'on' : ''}" data-v="${v}">${t}</button>`).join(' ');
+  $('whours').innerHTML = [0, 6, 12, 24].map(a => `<button type="button" class="${a === wAhead ? 'on' : ''}" data-a="${a}">${a ? '+' + a + 'h' : 'Now'}</button>`).join(' ');
+  const r = await fetch(API + `/api/world.png?level=${wLevel}&ahead=${wAhead}`);
+  if (!r.ok) { $('wvalid').textContent = 'World forecast not available right now'; return; }
+  world.setUrl(URL.createObjectURL(await r.blob()));
+  $('wvalid').textContent = 'Forecast for ' + new Date(r.headers.get('X-Valid') * 1000).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
+}
+$('wlevels').onclick = e => { if (e.target.dataset.v) { wLevel = e.target.dataset.v; drawWorld(); } };
+$('whours').onclick = e => { if (e.target.dataset.a) { wAhead = +e.target.dataset.a; drawWorld(); } };
+drawWorld(); setInterval(drawWorld, 1800000);
+let W = null, F = null, viewHour = 0;
+/* Live US rain radar (NEXRAD mosaic from Iowa State Mesonet, free, no key). It shows now, not the forecast hours. */
+m1.createPane('radar').style.zIndex = 350;
+const RADAR = 'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?t=';
+const radar = L.tileLayer(RADAR + Date.now(), {pane: 'radar', opacity: .6, maxNativeZoom: 8}).addTo(m1);
+$('radar').onchange = e => e.target.checked ? radar.addTo(m1) : radar.remove();
+setInterval(() => radar.setUrl(RADAR + Date.now()), 300000);
+
+const AREA = {'TURB-HI': [css('--mod'), 'Moderate'], 'TURB-LO': [css('--low'), 'Moderate'], 'LLWS': [css('--wind'), 'Wind shear'], 'SFC_WND': [css('--wind'), 'Surface wind']};
+const PIREP = [[/EXTRM/, '--ext', '⌃', 'extreme'], [/SEV/, '--sev', '⌃', 'severe'], [/MOD/, '--mod', '⌃', 'moderate'],
+               [/LGT/, '--light', '⌃', 'light'], [/NEG|SMTH/, '--smooth', '∅', 'smooth']];
+const utc = t => new Date(t * 1000).toISOString().slice(11, 16) + 'z';
+const local = t => new Date(t * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+
+/* ---------- maps ---------- */
+function snapshots() { return [...new Set(W.areas.map(a => a.valid))].sort().map(v => Date.parse(v) / 1000); }
+function nearestSnap(t) { const s = snapshots(); return s.reduce((b, v) => Math.abs(v - t) < Math.abs(b - t) ? v : b, s[0]); }
+function drawMaps() {
+  const t = W.now + viewHour * 3600, snap = nearestSnap(t);
+  gArea.clearLayers();
+  W.areas.filter(a => Date.parse(a.valid) / 1000 === snap).forEach(a => {
+    const [c, name] = AREA[a.kind];
+    L.polygon(a.pts, {color: c, weight: 2, fillOpacity: .13}).addTo(gArea)
+      .bindTooltip(`${name}: ${a.base ? a.base * 100 + ' ft' : 'ground'} to ${a.top * 100} ft`);
+  });
+  W.sigmets.filter(s => s.from <= t && t <= s.to).forEach(s =>
+    L.polygon(s.pts, {color: css('--sev'), weight: 2, fillOpacity: .18}).addTo(gArea)
+      .bindTooltip(s.kind === 'CONVECTIVE' ? 'Thunderstorm area' : 'Significant turbulence'));
+  $('valid').textContent = snap ? 'Advisories valid ' + utc(snap) : 'No advisories loaded';
+  $('hours').innerHTML = [0, 3, 6, 9].map(h => `<button type="button" class="${h === viewHour ? 'on' : ''}" data-h="${h}">${h ? '+' + h + 'h' : 'Now'}</button>`).join(' ');
+  gPirep.clearLayers();
+  W.pireps.forEach(p => {
+    const k = PIREP.find(x => x[0].test(p.tb)); if (!k) return;
+    L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'pr', iconSize: [34, 26],
+      html: `<span style="color:${css(k[1])}">${k[2]}<small>${p.fl ?? ''}</small></span>`})}).addTo(gPirep)
+      .bindTooltip(`${k[3]} at ${p.fl ? p.fl * 100 + ' ft' : 'unknown altitude'}, ${utc(p.t)}`);
+  });
+  const ts = W.pireps.map(p => p.t);
+  $('pvalid').textContent = ts.length ? `Reports from ${utc(Math.min(...ts))} to ${utc(Math.max(...ts))}` : '';
+}
+$('hours').onclick = e => { if (e.target.dataset.h) { viewHour = +e.target.dataset.h; drawMaps(); } };
+
+/* ---------- flight ---------- */
+const R = 6371, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
+function dist(a, b) { const dl = rad(b[0] - a[0]), dn = rad(b[1] - a[1]);
+  const h = Math.sin(dl / 2) ** 2 + Math.cos(rad(a[0])) * Math.cos(rad(b[0])) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); }
+function gc(a, b, f) { const d = dist(a, b) / R; if (!d) return a;
+  const A = Math.sin((1 - f) * d) / Math.sin(d), B = Math.sin(f * d) / Math.sin(d), p = x => [rad(x[0]), rad(x[1])], [la1, lo1] = p(a), [la2, lo2] = p(b);
+  const x = A * Math.cos(la1) * Math.cos(lo1) + B * Math.cos(la2) * Math.cos(lo2), y = A * Math.cos(la1) * Math.sin(lo1) + B * Math.cos(la2) * Math.sin(lo2), z = A * Math.sin(la1) + B * Math.sin(la2);
+  return [deg(Math.atan2(z, Math.hypot(x, y))), deg(Math.atan2(y, x))]; }
+function inside(p, poly) { let c = false;
+  for (let i = 0, j = poly.length - 1; i < poly.length; j = i++) { const [yi, xi] = poly[i], [yj, xj] = poly[j];
+    if ((yi > p[0]) !== (yj > p[0]) && p[1] < (xj - xi) * (p[0] - yi) / (yj - yi) + xi) c = !c; } return c; }
+const inUS = p => p[0] > 24 && p[0] < 50 && p[1] > -126 && p[1] < -66;
+
+/* The path as points about 40 km apart: the filed route when there is one, else a straight (great-circle) line. */
+function track(f) {
+  const legs = f.path || [[f.origin.latitude, f.origin.longitude], [f.destination.latitude, f.destination.longitude]];
+  const pts = [legs[0]], kms = [0];
+  for (let i = 1; i < legs.length; i++) { const d = dist(legs[i - 1], legs[i]), n = Math.max(1, Math.round(d / 40));
+    for (let j = 1; j <= n; j++) { pts.push(gc(legs[i - 1], legs[i], j / n)); kms.push(kms[kms.length - 1] + d / n); } }
+  return {pts, kms};
+}
+/* Returns the route as ~40 km samples with a time and altitude for each. */
+function plan() {
+  const {pts, kms} = track(F), total = kms[kms.length - 1], speed = 840;      // km/h, typical jet
+  let cruise = F.cruise || 360, startIdx = 0, startT = F.dep;
+  if (F.live) {                                    // airborne now: start from the real position
+    startIdx = pts.reduce((b, p, i) => dist(p, [F.live.lat, F.live.lon]) < dist(pts[b], [F.live.lat, F.live.lon]) ? i : b, 0);
+    startT = W.now; if (F.live.alt > 25000) cruise = Math.round(F.live.alt / 100);
+  }
+  const v = F.live && F.live.gs > 150 ? F.live.gs * 1.852 : speed;
+  return pts.map((p, i) => { const km = kms[i], left = total - km;
+    const fl = Math.round(cruise * Math.min(1, km / 180, left / 220));
+    return {p, km, fl, t: startT + (km - kms[startIdx]) / v * 3600 + (F.live ? 0 : 600), flown: i < startIdx}; });
+}
+/* Rates one sample: sev, mod, smooth, or none (no forecast covers it). */
+function rate(s) {
+  if (W.sigmets.some(g => g.from <= s.t && s.t <= g.to && s.fl >= g.base && s.fl <= g.top && inside(s.p, g.pts))) return 'sev';
+  const snaps = snapshots(), last = snaps[snaps.length - 1];
+  if (!inUS(s.p) || !snaps.length || s.t > last + 5400) return 'none';
+  const snap = nearestSnap(s.t);
+  const hit = W.areas.some(a => (a.kind === 'TURB-HI' || a.kind === 'TURB-LO') && Date.parse(a.valid) / 1000 === snap
+    && s.fl >= a.base && s.fl <= a.top && inside(s.p, a.pts));
+  return hit ? 'mod' : 'smooth';
+}
+const LV = {sev: ['--sev', 'Significant turbulence or storms'], mod: ['--mod', 'Moderate turbulence possible'],
+            smooth: ['--smooth', 'Smooth: no advisory'], none: ['--none', 'No forecast yet'], flown: ['--flown', 'Already flown']};
+function drawFlight() {
+  gRoute.forEach(g => g.clearLayers());
+  if (!F || !W) return;
+  const S = plan().map(s => ({...s, lv: s.flown || s.t < W.now ? 'flown' : rate(s)}));
+  const arr = S[S.length - 1].t, landed = arr < W.now;
+  const runs = []; S.forEach(s => { const r = runs[runs.length - 1]; r && r.lv === s.lv ? r.items.push(s) : runs.push({lv: s.lv, items: [s]}); });
+  runs.forEach((r, i) => { const line = r.items.map(s => s.p); if (runs[i + 1]) line.push(runs[i + 1].items[0].p);
+    gRoute.forEach(g => L.polyline(line, {color: css(LV[r.lv][0]), weight: 5}).addTo(g)); });
+  const here = F.live ? [F.live.lat, F.live.lon] : (S.find(s => s.lv !== 'flown') || S[S.length - 1]).p;
+  if (!landed && (F.live || S[0].t < W.now)) gRoute.forEach(g => L.marker(here, {icon: L.divIcon({className: 'plane', html: '✈', iconSize: [22, 22]})}).addTo(g));
+  $('bar').hidden = $('ticks').hidden = false;
+  $('bar').innerHTML = runs.map(r => `<div title="${LV[r.lv][1]}" style="flex:${r.items.length};background:${css(LV[r.lv][0])}"></div>`).join('');
+  $('ticks').innerHTML = `<span>${F.origin.iata_code} ${local(S[0].t)}</span><span>${F.destination.iata_code} about ${local(arr)}</span>`;
+  const ahead = runs.filter(r => r.lv !== 'flown');
+  const bumpy = ahead.filter(r => r.lv === 'mod' || r.lv === 'sev');
+  const mins = r => Math.max(5, Math.round((r.items[r.items.length - 1].t - r.items[0].t) / 300) * 5);
+  $('status').textContent = landed ? `${F.callsign} should have landed.` :
+    !ahead.length ? '' : bumpy.length ? `${bumpy.length} bumpy stretch${bumpy.length > 1 ? 'es' : ''} ahead, about ${bumpy.reduce((a, r) => a + mins(r), 0)} minutes in total.`
+    : ahead.every(r => r.lv === 'none') ? 'No forecast covers this flight yet.' : 'No turbulence advisories on the rest of the route.';
+  const near = W.pireps.filter(p => /MOD|SEV|EXTRM/.test(p.tb) && S.some(s => s.lv !== 'flown' && dist(s.p, [p.lat, p.lon]) < 120 && Math.abs((p.fl || 0) - s.fl) < 50)).length;
+  $('sub').textContent = `${F.airline || ''} ${F.callsign}: ${F.origin.iata_code} to ${F.destination.iata_code}. ` +
+    (F.past_route ? "Today's plan is not filed yet; following the route from this flight's last trip. " : F.path ? 'Following the filed flight plan. ' : F.scheduled ? 'No flight plan filed yet; showing a straight line until it is. ' : '') +
+    (F.live ? 'In the air now; using its live position. ' : (F.scheduled ? `Not in the air yet; using the scheduled departure and a cruise of ${((F.cruise || 360) * 100).toLocaleString()} ft. ` : 'Not seen in the air; using the departure time you entered and a cruise of 36,000 ft. ')) +
+    (near ? `${near} pilot report${near > 1 ? 's' : ''} of moderate or worse turbulence near the route in the last 2 hours. ` : '') +
+    `Updated ${local(W.now)}; refreshes every 5 minutes.`;
+  $('segs').innerHTML = landed ? '' : ahead.map(r => `<li><i class="dot" style="background:${css(LV[r.lv][0])}"></i>${local(r.items[0].t)} to ${local(r.items[r.items.length - 1].t)}: ${LV[r.lv][1]}` +
+    (r.lv === 'mod' || r.lv === 'sev' ? `, around ${Math.round(r.items[0].fl * 100).toLocaleString()} ft` : '') +
+    (r.lv === 'none' ? (inUS(r.items[0].p) ? ' (issued about 12 hours ahead)' : ' (outside the US forecast area; only severe warnings are checked)') : '') + '</li>').join('');
+  if (landed) { clearInterval(F.timer); F = null; }
+}
+async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
+async function loadFlight(fit) {
+  const r = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + encodeURIComponent($('date').value))).json();
+  if (r.error) { $('status').textContent = r.error; $('sub').textContent = ''; $('segs').innerHTML = ''; $('bar').hidden = $('ticks').hidden = true; return; }
+  const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
+  if (W) W.now = Math.floor(Date.now() / 1000);
+  if (r.live) {                // the free route database is often wrong: check the plane is actually on this path
+    const off = Math.min(...track(r).pts.map(p => dist(p, [r.live.lat, r.live.lon])));
+    if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = '';
+      $('status').textContent = `${r.callsign} is in the air, but not on the ${r.origin.iata_code} to ${r.destination.iata_code} route ${r.manual ? 'you entered' : 'in the free route database'}. Enter the From and To airports for today's flight.`; return; }
+  }
+  drawFlight(); syncWatch();
+  if (fit) { const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); }
+}
+$('f').onsubmit = async e => { e.preventDefault(); if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
+  await loadFlight(true); if (F) F.timer = setInterval(() => loadFlight(false), 60000); };
+const now = new Date(); $('date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); $('time').value = now.toTimeString().slice(0, 5);
+/* Accounts: sign in, and "My flights" saved on the server. */
+/* Supabase project "turbulencewatch": Auth for sign-in, table public.flights (row-level security: each user sees only their own rows). The key below is the public client key. */
+const sb = supabase.createClient('https://oiinuzfkqkbqduqvkskb.supabase.co', 'sb_publishable_IEcLMJi9xh3AH3kA2JMZpg_AqQft-2Z');
+let ME = {email: null}, signup = false;
+const day = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+async function loadMe() { const {data: {session}} = await sb.auth.getSession();
+  if (!session) { ME = {email: null}; return drawMe(); }
+  await sb.from('flights').delete().lt('date', day(-1));          // landed flights are removed
+  const {data} = await sb.from('flights').select('*').order('date').order('id');
+  ME = {email: session.user.email, flights: data || []}; drawMe(); }
+const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
+function drawMe() {
+  $('acct').textContent = ME.email ? 'Sign out' : 'Sign in'; $('acct').title = ME.email || '';
+  const fl = ME.flights || []; $('mine').hidden = !fl.length; $('mine').innerHTML = fl.length ? 'My flights' : '';
+  fl.forEach(f => { const s = document.createElement('span'); s.className = 'fl';
+    const a = document.createElement('button'); a.type = 'button'; a.textContent = `${f.flight_no} · ${fmtDay(f.date)}`;
+    a.onclick = () => { $('no').value = f.flight_no; $('date').value = f.date; $('from').value = f.origin; $('to').value = f.destination; $('f').requestSubmit(); };
+    const x = document.createElement('button'); x.type = 'button'; x.textContent = '×'; x.setAttribute('aria-label', `Remove ${f.flight_no}`);
+    x.onclick = async () => { await sb.from('flights').delete().eq('id', f.id); loadMe(); };
+    s.append(a, x); $('mine').append(s); });
+  syncWatch();
+}
+function syncWatch() { $('watch').hidden = !F; if (!F) return;
+  const no = $('no').value.replace(/\s+/g, '').toUpperCase(), on = (ME.flights || []).some(f => f.flight_no === no && f.date === $('date').value);
+  $('watch').classList.toggle('on', on); $('watch').textContent = on ? 'Watching this flight ✓' : 'Watch this flight'; }
+function authMode(up) { signup = up; $('at').textContent = up ? 'Create your account' : 'Sign in'; $('ago').textContent = up ? 'Create account' : 'Sign in';
+  $('aq').textContent = up ? 'Already have an account?' : 'New here?'; $('asw').textContent = up ? 'Sign in' : 'Create an account';
+  $('ap').autocomplete = up ? 'new-password' : 'current-password'; $('aerr').textContent = ''; }
+let afterAuth = null;
+const openAuth = then => { afterAuth = then || null; authMode(false); $('auth').showModal(); };
+$('acct').onclick = async () => { if (!ME.email) return openAuth(); await sb.auth.signOut(); loadMe(); };
+$('asw').onclick = e => { e.preventDefault(); authMode(!signup); };
+$('ax').onclick = () => $('auth').close();
+$('af').onsubmit = async e => { e.preventDefault(); $('aerr').textContent = '';
+  const cred = {email: $('ae').value, password: $('ap').value};
+  const {data, error} = signup ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
+  if (error) { $('aerr').textContent = error.message; return; }
+  if (!data.session) { $('aerr').textContent = 'Check your email to confirm your account, then sign in.'; return; }
+  $('ap').value = ''; $('auth').close(); await loadMe(); if (afterAuth) afterAuth(); };
+$('watch').onclick = async () => { if (!ME.email) return openAuth(() => $('watch').click());
+  const {error} = await sb.from('flights').upsert({flight_no: $('no').value.replace(/\s+/g, '').toUpperCase(), date: $('date').value, origin: $('from').value.toUpperCase().slice(0, 4), destination: $('to').value.toUpperCase().slice(0, 4)}, {onConflict: 'user_id,flight_no,date', ignoreDuplicates: true});
+  if (!error) loadMe(); };
+loadMe();
+document.querySelectorAll('#bill button').forEach(b => b.onclick = () => { document.querySelectorAll('#bill button').forEach(o => o.classList.toggle('on', o === b));
+  document.querySelectorAll('.plans [data-m]').forEach(el => el.textContent = el.dataset[b.dataset.b]); });
+document.querySelectorAll('.buy').forEach(b => b.onclick = () => { const say = () => $('pnote').textContent = 'Payments are not switched on yet. Your account is ready, and nothing was charged.';
+  ME.email ? say() : openAuth(say); });
+/* A link like /?flight=UA123&from=SFO&to=JFK opens straight on that flight. */
+const qs = new URLSearchParams(location.search);
+['from', 'to', 'date', 'time'].forEach(k => { if (qs.get(k)) $(k).value = qs.get(k); });
+loadWeather().then(() => { if (qs.get('flight')) { $('no').value = qs.get('flight'); $('f').requestSubmit(); } });
+setInterval(loadWeather, 300000);
+</script>
+</body>
+</html>
