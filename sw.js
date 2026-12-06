@@ -1,6 +1,6 @@
 /* TurbulenceWatch offline support: network first, and when there is no network, the last copy
    of the page, map data, radar tiles and any flight already looked up. Sign-in calls are never cached. */
-const CACHE = 'tw-v1';
+const CACHE = 'tw-v2';
 self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
@@ -9,5 +9,5 @@ self.addEventListener('fetch', e => {
   e.respondWith(fetch(r).then(res => {
     if (res.ok || res.type === 'opaque') { const copy = res.clone(); caches.open(CACHE).then(c => c.put(r, copy)); }
     return res;
-  }).catch(() => caches.match(r, {ignoreVary: true}).then(hit => hit || (r.mode === 'navigate' ? caches.match('/') : Response.error()))));
+  }).catch(() => caches.match(r, {ignoreVary: true, ignoreSearch: r.mode === 'navigate'}).then(hit => hit || Response.error())));
 });
