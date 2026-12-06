@@ -5,6 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Global Turbulence Map: Worldwide Turbulence Forecast | TurbulenceWatch</title>
 <meta name="description" content="World turbulence map from the forecast airlines plan with: turbulence at 24,000 to 39,000 ft, up to 24 hours ahead. Free, with zoom.">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7JZYDWMX1N"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7JZYDWMX1N');</script>
 <link rel="canonical" href="https://turbulencewatch.com/map/world/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="TurbulenceWatch">
@@ -551,14 +553,14 @@ document.querySelectorAll('#bill button').forEach(b => b.onclick = () => { docum
 const PLAN = {trip: 'Traveler', frequent: 'Frequent Flyer'};
 document.querySelectorAll('.buy').forEach(b => b.onclick = async () => { if (!ME.email) return openAuth(() => b.click());
   const note = $('pnote'), period = document.querySelector('#bill .on').dataset.b === 'y' ? 'year' : 'month';
-  note.textContent = 'Opening secure checkout…'; b.disabled = true;
+  note.textContent = 'Opening secure checkout…'; b.disabled = true; gtag('event', 'checkout_started', {plan: b.dataset.plan, period});
   const {data, error} = await sb.functions.invoke('create-checkout', {body: {plan: b.dataset.plan, period}});
   b.disabled = false;
   if (data && data.url) { location.href = data.url; return; }
   let code = ''; try { code = (await error.context.json()).code; } catch (e) {}
   note.textContent = code === 'already_subscribed' ? 'You already have a plan on this account.' : 'Checkout could not be opened. Nothing was charged. Please try again.'; });
 { const paid = new URLSearchParams(location.search).get('paid');
-  if (paid) { $('pnote').textContent = paid === 'single' ? 'Payment received. Your single flight forecast is ready to use.' : `Payment received. Your ${PLAN[paid] || ''} plan is active.`;
+  if (paid) { gtag('event', 'purchase_completed', {plan: paid}); $('pnote').textContent = paid === 'single' ? 'Payment received. Your single flight forecast is ready to use.' : `Payment received. Your ${PLAN[paid] || ''} plan is active.`;
     history.replaceState(null, '', location.pathname + location.hash); } }
 /* A link like /?flight=UA123&from=SFO&to=JFK opens straight on that flight. */
 const qs = new URLSearchParams(location.search);
