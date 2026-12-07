@@ -78,6 +78,13 @@ details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 .fh-stats{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px;font-size:.9rem;color:var(--muted)}.fh-stats>div:last-child{text-align:right}.fh-stats em{display:inline-block;font-style:normal;background:var(--nav);color:#fff;border-radius:6px;padding:3px 10px;font-weight:700;font-size:.88rem;margin-bottom:3px}
 .fh-note{margin:14px 0 0;color:var(--muted);font-size:.9rem}
 #flightpage .fgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px;align-items:start}#flightpage .fgrid.one{grid-template-columns:1fr}#flightpage h3{padding:0}.fcard{padding:24px;width:100%;box-sizing:border-box}.fcard h3{padding:0}.fcard h3{margin:0;font-size:1.15rem}
+#fmapcard,#factscard,#trackcard{margin-top:18px}#fmapcard{padding:10px}#m4{height:460px;border-radius:14px;background:var(--sea);isolation:isolate}.fmapnote{display:block;color:var(--muted);padding:8px 8px 2px;font-size:.8rem}
+.fplane{white-space:nowrap}.fplane i{display:block;width:26px;height:26px;font:normal 26px/26px sans-serif;text-align:center;color:#178a45}.fplane span{position:absolute;left:30px;top:-8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:.78rem;font-weight:700;line-height:1.35}
+.aplabel{background:none;border:0;box-shadow:none;font-weight:800;color:var(--ink);padding:0}.aplabel:before{display:none}
+#facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 24px;margin:16px 0 0}#facts div{min-width:0}#facts dt{color:var(--muted);font-size:.82rem}#facts dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}#facts .wide{grid-column:1/-1}#facts .wide dd{font-weight:500;font-size:.9rem}
+#graph svg{width:100%;height:auto;display:block;margin-top:12px}#graph .lg{display:flex;gap:18px;font-size:.85rem;color:var(--muted);margin-top:12px}#graph .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+#tracklog{max-height:340px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px}#tracklog table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}#tracklog th{position:sticky;top:0;background:var(--nav);color:#fff;text-align:right;padding:8px 10px;font-weight:700}#tracklog td{text-align:right;padding:6px 10px;border-top:1px solid var(--line)}#tracklog th:first-child,#tracklog td:first-child{text-align:left}
+@media(max-width:800px){#m4{height:320px}}
 #lock{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:18px}#lock h4{margin:14px 0 4px;font-size:1.05rem}#lock p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 .fakebar{display:flex;gap:2px;height:26px;border-radius:13px;overflow:hidden;filter:blur(5px);opacity:.75}.fakebar i{flex:3;background:var(--smooth)}.fakebar i:nth-child(2){flex:1;background:var(--mod)}.fakebar i:nth-child(4){flex:1.4;background:var(--light)}
 #lock a.buy2{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none}#lock a.alt2{display:inline-block;margin-left:12px;font-weight:700;color:var(--accent);text-decoration:none}
@@ -239,6 +246,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 </div>
 <div id="flightpage" hidden><div class="fp">
   <div id="fhead"></div>
+  <section class="card fcard" id="fmapcard"><div id="m4"></div><small class="fmapnote">Solid line: flown so far. Dashed line: planned route. Rain radar from RainViewer.</small></section>
   <div class="fgrid">
     <section class="card fcard"><h3>Turbulence on this flight</h3>
       <p id="status"></p>
@@ -247,13 +255,15 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
       <ul id="segs"></ul>
       <div id="lock" hidden><div class="fakebar"><i></i><i></i><i></i><i></i><i></i></div>
         <h4>The full forecast is for members</h4>
-        <p>Where each bumpy stretch is, what time you reach it and how strong it is, the route on the map, and alerts when the forecast or the route changes.</p>
+        <p>Where each bumpy stretch is, what time you reach it and how strong it is, the route on the map, the track log with speed and altitude, and alerts when the forecast or the route changes.</p>
         <a class="buy2" href="#plans">Track this flight for $4.99</a> <a class="alt2" href="#plans">See all plans</a></div>
       <p id="sub"></p>
       <button id="watch" type="button" hidden>Watch this flight</button>
     </section>
     <section class="card fcard" id="morecard"><div id="more" hidden></div></section>
   </div>
+  <section class="card fcard" id="factscard"><h3>Flight details</h3><dl id="facts"></dl></section>
+  <section class="card fcard" id="trackcard" hidden><h3>Track log</h3><div id="graph"></div><div id="tracklog"></div></section>
 </div></div>
 <main>
 <a class="back" href="/#us">← All maps</a>
@@ -389,9 +399,12 @@ const mk = id => { const m = L.map(id, Object.assign({zoomSnap: .25, maxZoom: 8,
   if (!FULL) m.getContainer().addEventListener('click', () => { location.href = '/map/' + {m1: 'us', m2: 'pilots', m3: 'world'}[id] + (location.search || (F ? '?flight=' + encodeURIComponent($('no').value) + '&date=' + $('date').value : '')); });
   m.createPane('base').style.zIndex = 300; return m; };
 const m1 = mk('m1'), m2 = mk('m2'), m3 = mk('m3').setView([25, 0], FULL ? 2.5 : 1.75);
+const m4 = L.map('m4', {zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false, scrollWheelZoom: false}).setView([45, -40], 2.5); m4.createPane('base').style.zIndex = 300; m4.createPane('rain').style.zIndex = 350;
+const g4 = L.layerGroup().addTo(m4);
+fetch('https://api.rainviewer.com/public/weather-maps.json').then(r => r.json()).then(j => { const f = j.radar.past[j.radar.past.length - 1]; L.tileLayer(j.host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', {pane: 'rain', opacity: .55, maxNativeZoom: 7}).addTo(m4); }).catch(() => {});
 /* Plain outline base map (countries, then US states), no tile service needed. */
 Promise.all(['world-atlas@2/countries-110m.json', 'us-atlas@3/states-10m.json'].map(u => fetch('https://cdn.jsdelivr.net/npm/' + u).then(r => r.json())))
-  .then(([w, us]) => [m1, m2, m3].forEach(m => {
+  .then(([w, us]) => [m1, m2, m3, m4].forEach(m => {
     const st = {pane: 'base', interactive: false, style: {color: css('--stroke'), weight: 1, fillColor: css('--land'), fillOpacity: 1}};
     L.geoJSON(topojson.feature(w, w.objects.countries), st).addTo(m);
     L.geoJSON(topojson.feature(us, us.objects.states), st).addTo(m); }));
@@ -537,7 +550,7 @@ function drawFlight() {
   const here = F.live ? [F.live.lat, F.live.lon] : (S.find(s => s.lv !== 'flown') || S[S.length - 1]).p;
   if (!landed && (F.live || S[0].t < W.now)) gRoute.forEach(g => L.marker(here, {icon: L.divIcon({className: 'plane', html: '✈', iconSize: [22, 22]})}).addTo(g));
   $('bar').hidden = $('ticks').hidden = !member; $('segs').hidden = $('notes').hidden = $('morecard').hidden = !member; $('lock').hidden = member || landed; document.querySelector('.fgrid').classList.toggle('one', !member);
-  drawHead();
+  drawHead(); drawFMap(runs, member, landed, here); drawFacts(); drawTrack(member);
   $('bar').innerHTML = runs.map(r => `<div title="${LV[r.lv][1]}" style="flex:${r.items.length};background:${css(LV[r.lv][0])}"></div>`).join('');
   $('ticks').innerHTML = `<span>${F.origin.iata_code} ${local(S[0].t)}</span><span>${F.destination.iata_code} about ${local(arr)}</span>`;
   const ahead = runs.filter(r => r.lv !== 'flown');
@@ -610,6 +623,47 @@ function drawHead() {
     <div>${air ? `<em>${span(inn - nowT)} remaining</em><br>${Math.round(mi * (1 - fr)).toLocaleString()} mi to go` : ''}</div></div>` +
     (F.far ? '<p class="fh-note">This date is more than 2 days away. Times and route are from this flight\'s recent trips and can change; the airline confirms them about 2 days before.</p>' : '');
 }
+const mph = k => Math.round(k * 1.151);
+function drawFMap(runs, member, landed, here) {
+  g4.clearLayers(); const o = F.origin, d = F.destination, tr = F.track || [], green = '#178a45';
+  if (tr.length > 1) L.polyline(tr.map(p => [p[0], p[1]]), {color: green, weight: 4}).addTo(g4);
+  runs.forEach((r, i) => { let line = r.items.map(s => s.p); if (runs[i + 1]) line.push(runs[i + 1].items[0].p);
+    if (r.lv === 'flown') { if (tr.length < 2) L.polyline(line, {color: green, weight: 4}).addTo(g4); return; }
+    if (runs[i - 1] && runs[i - 1].lv === 'flown' && F.live) line = [here, ...line.slice(1)];
+    L.polyline(line, member ? {color: css(LV[r.lv][0]), weight: 5} : {color: css('--accent'), weight: 3, dashArray: '8 8'}).addTo(g4); });
+  [[o, 'left'], [d, 'right']].forEach(([a, dir]) => L.circleMarker([a.latitude, a.longitude], {radius: 5, color: green, fillColor: green, fillOpacity: 1}).addTo(g4).bindTooltip(a.iata_code, {permanent: true, direction: dir, className: 'aplabel', offset: [dir === 'left' ? -6 : 6, 0]}));
+  const air = F.live || (F.airborne && !landed);
+  if (air) { const lv = F.live || {}, hdg = lv.hdg != null ? lv.hdg : (tr.length ? tr[tr.length - 1][5] : null);
+    const arr = new Date(F.arr * 1000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: d.tz || undefined});
+    L.marker(here, {zIndexOffset: 500, icon: L.divIcon({className: 'fplane', iconSize: [26, 26], html: `<i style="transform:rotate(${(hdg == null ? 90 : hdg) - 90}deg)">✈</i><span>${F.callsign}${F.aircraft ? ' ' + F.aircraft : ''}<br>${lv.alt ? Math.round(lv.alt).toLocaleString() + ' ft' : ''}${lv.gs ? ' · ' + mph(lv.gs) + ' mph' : ''}<br>${o.iata_code} ${d.iata_code} ${arr}</span>`})}).addTo(g4); }
+}
+function drawFacts() {
+  const T = F.times || {}, lv = F.live, row = (k, v, wide) => v ? `<div${wide ? ' class="wide"' : ''}><dt>${k}</dt><dd>${v}</dd></div>` : '';
+  const best = t => t && (t.actual || t.est || t.sched), gap = (a, b) => best(a) && best(b) && best(b) > best(a) ? Math.round((best(b) - best(a)) / 60) + ' minutes' + (a.actual && b.actual ? '' : ' (planned)') : '';
+  const ad = F.airport_delays || {}, dl = (x, ap, what) => x ? `${ap.iata_code}: ${what} delayed about ${x.mins} minutes${x.reasons && x.reasons.length ? '. ' + x.reasons.join('. ') : ''}` : '';
+  $('facts').innerHTML = row('Aircraft', [F.aircraft, F.reg ? 'tail number ' + F.reg : ''].filter(Boolean).join(', ')) +
+    row('Speed now', lv && lv.gs ? `${mph(lv.gs)} mph (${Math.round(lv.gs)} knots)` : '') + row('Altitude now', lv && lv.alt ? Math.round(lv.alt).toLocaleString() + ' ft' : '') +
+    row('Planned speed', F.filed_speed ? `${mph(F.filed_speed)} mph (${F.filed_speed} knots)` : '') + row('Planned altitude', F.filed_alt ? (F.filed_alt * 100).toLocaleString() + ' ft' : '') +
+    row('Distance', F.miles ? F.miles.toLocaleString() + ' miles' : '') + row('Taxi out', gap(T.out, T.off)) + row('Taxi in', gap(T.on, T.in)) +
+    row('Baggage claim', F.baggage) + row('Also sold as', (F.codeshares || []).join(', ')) +
+    row('Airport delays', [dl(ad.from, F.origin, 'departures'), dl(ad.to, F.destination, 'arrivals')].filter(Boolean).join('<br>') || (F.airport_delays && !F.far ? 'None reported at either airport' : '')) +
+    row('Filed route', F.route_text, true);
+  $('factscard').hidden = !$('facts').innerHTML;
+}
+function drawTrack(member) {
+  const tr = F.track || []; $('trackcard').hidden = !member || tr.length < 2; if ($('trackcard').hidden) return;
+  const w = 1000, h = 260, l = 70, r = 70, t = 10, b = 30, t0 = tr[0][4], t1 = Math.max(tr[tr.length - 1][4], t0 + 60);
+  const x = v => l + (v - t0) / (t1 - t0) * (w - l - r), ya = v => h - b - Math.min(v, 50000) / 50000 * (h - t - b), ys = v => h - b - Math.min(mph(v), 800) / 800 * (h - t - b);
+  const path = f => tr.map((p, i) => (i ? 'L' : 'M') + x(p[4]).toFixed(1) + ' ' + f(p).toFixed(1)).join('');
+  let grid = ''; for (let i = 0; i <= 5; i++) { const y = h - b - i / 5 * (h - t - b); grid += `<line x1="${l}" x2="${w - r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l - 8}" y="${y + 4}" text-anchor="end">${(i * 10000).toLocaleString()} ft</text><text x="${w - r + 8}" y="${y + 4}">${i * 160} mph</text>`; }
+  const hrs = Math.max(1, Math.round((t1 - t0) / 3600 / 8)); for (let tt = Math.ceil(t0 / 3600) * 3600; tt < t1; tt += hrs * 3600) grid += `<line x1="${x(tt)}" x2="${x(tt)}" y1="${t}" y2="${h - b}" stroke="var(--line)"/><text x="${x(tt)}" y="${h - 8}" text-anchor="middle">${new Date(tt * 1000).toLocaleTimeString([], {hour: 'numeric'})}</text>`;
+  const last = tr[tr.length - 1];
+  $('graph').innerHTML = `<div class="lg"><span><i style="background:#d9a520"></i>Altitude ${last[2].toLocaleString()} ft</span><span><i style="background:#5aa2ff"></i>Speed ${mph(last[3])} mph</span></div>
+    <svg viewBox="0 0 ${w} ${h}" font-size="13" fill="var(--muted)">${grid}<path d="${path(p => ya(p[2]))}" fill="none" stroke="#d9a520" stroke-width="3"/><path d="${path(p => ys(p[3]))}" fill="none" stroke="#5aa2ff" stroke-width="3"/></svg>`;
+  const arrow = c => c == null ? '' : '↑↗→↘↓↙←↖'[Math.round(c / 45) % 8] + ' ' + Math.round(c) + '°';
+  $('tracklog').innerHTML = '<table><tr><th>Time</th><th>Latitude</th><th>Longitude</th><th>Course</th><th>Knots</th><th>mph</th><th>Feet</th><th>Climb, ft/min</th></tr>' + tr.slice().reverse().map((p, i, a) => { const q = a[i + 1], rate = q && p[4] > q[4] ? Math.round((p[2] - q[2]) / ((p[4] - q[4]) / 60)) : 0;
+    return `<tr><td>${new Date(p[4] * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'})}</td><td>${p[0].toFixed(3)}</td><td>${p[1].toFixed(3)}</td><td>${arrow(p[5])}</td><td>${Math.round(p[3])}</td><td>${mph(p[3])}</td><td>${p[2].toLocaleString()}</td><td>${Math.abs(rate) >= 100 ? (rate > 0 ? '+' : '') + rate.toLocaleString() : ''}</td></tr>`; }).join('') + '</table>';
+}
 function drawMore() {
   const el = $('more'), T = F && F.times; el.hidden = !T; if (!T) return;
   const late = m => m < 5 ? 'on time' : Math.round(m) + ' min late';
@@ -649,7 +703,7 @@ async function loadFlight(fit) {
   $('flightpage').hidden = false; drawFlight(); syncWatch();
   if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + ($('date').value === day(0) ? '' : '/' + $('date').value);
     if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | TurbulenceWatch`.trim(); }
-  if (fit) { $('flightpage').scrollIntoView({behavior: 'smooth', block: 'start'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); }
+  if (fit) { $('flightpage').scrollIntoView({behavior: 'smooth', block: 'start'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])]).pad(.12)); }
 }
 $('f').onsubmit = async e => { e.preventDefault(); if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
   await loadFlight(true); if (F) F.timer = setInterval(() => loadFlight(false), 60000); };
