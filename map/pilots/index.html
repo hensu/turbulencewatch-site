@@ -158,7 +158,10 @@ details.q p{margin:10px 0 0;color:var(--muted)}
 .foot{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:12px 20px 16px;font-size:.84rem;color:var(--muted)}
 .foot b{font-weight:700}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
-.hours{display:inline-flex;gap:6px}
+.hours{display:inline-flex;gap:6px;flex-wrap:wrap}
+#more{margin-top:14px;font-size:.92rem}#more h4{margin:14px 0 6px;font-size:1rem}#more table{border-collapse:collapse;width:100%}#more td{padding:4px 10px 4px 0;vertical-align:top}#more .late{color:var(--mod);font-weight:700}#more small{color:var(--muted)}
+.pf span[data-k]{cursor:pointer}.pf span.off{opacity:.4;text-decoration:line-through}
+.moremaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}.moremaps b{display:block;margin-bottom:6px}.moremaps a{display:block;padding:3px 0}
 .hours button{background:var(--chip);color:var(--chipink);border:0;padding:8px 13px;font-weight:700;font-size:.84rem;border-radius:999px}
 .hours button.on{background:var(--accent);color:var(--on)}
 .pr{font:700 15px/1 system-ui;text-align:center;white-space:nowrap}
@@ -214,6 +217,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <p id="sub"></p>
     <div id="bar" hidden></div><div id="ticks" hidden></div>
     <ul id="segs"></ul>
+    <div id="more" hidden></div>
     <button id="watch" type="button" hidden>Watch this flight</button>
   </section>
   <p class="trust">Uses Aviation Weather Center advisories, pilot reports and the flight plan your airline files.</p>
@@ -265,26 +269,35 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   <section class="card" id="pilots" style="scroll-margin-top:70px">
     <h3>Pilot reports (PIREPs)</h3>
     <div class="mapwrap"><div id="m2" class="map"></div><a class="open" href="/map/pilots">Open map</a></div>
-    <div class="foot">
-      <span style="color:var(--smooth)"><b>∅</b> Smooth</span><span style="color:var(--light)"><b>⌃</b> Light</span>
-      <span style="color:var(--mod)"><b>⌃</b> Moderate</span><span style="color:var(--sev)"><b>⌃</b> Severe</span>
-      <span style="color:var(--ext)"><b>⌃</b> Extreme</span><span>Number = altitude in hundreds of feet</span>
+    <div class="foot pf" id="pf" title="Click a rating to hide or show those reports">
+      <span data-k="smooth" style="color:var(--smooth)"><b>∅</b> Smooth</span><span data-k="light" style="color:var(--light)"><b>⌃</b> Light</span>
+      <span data-k="moderate" style="color:var(--mod)"><b>⌃</b> Moderate</span><span data-k="severe" style="color:var(--sev)"><b>⌃</b> Severe</span>
+      <span data-k="extreme" style="color:var(--ext)"><b>⌃</b> Extreme</span><span>Number = altitude in hundreds of feet. Click a rating to hide it.</span>
       <span id="pvalid"></span>
     </div>
   </section>
 </div>
-<div class="sec" id="world"><h2>Worldwide turbulence forecast</h2><p>The World Area Forecast System grid that airlines plan with, at 24,000 to 39,000 ft and up to 24 hours ahead.</p></div>
+<div class="sec" id="world"><h2>Worldwide turbulence forecast</h2><p>The World Area Forecast System grid that airlines plan with, at 14,000 to 45,000 ft and up to 48 hours ahead, with the jet stream and thunderstorm cloud as extra layers.</p></div>
 <section class="card" id="card-world">
   <h3 class="fullonly">Worldwide turbulence forecast</h3>
   <div class="mapwrap"><div id="m3" class="map"></div><a class="open" href="/map/world">Open map</a></div>
   <div class="foot">
+    <span class="hours" id="wkinds"></span>
     <span class="hours" id="wlevels"></span>
     <span class="hours" id="whours"></span>
-    <span><i class="sw" style="width:120px;background:linear-gradient(90deg,#ccff99,#d6f400,#ffcc00,#ff8e00,#ff6600,#cc0000)"></i>Light to severe</span>
+    <span><i class="sw" id="wsw" style="width:120px"></i><span id="wleg"></span></span>
+    <span><i class="sw" style="background:none;border:2px solid var(--sev)"></i>Advisory area</span>
     <span id="wvalid"></span>
   </div>
 </section>
 
+<div class="sec" id="moremaps"><h2>More weather maps</h2><p>Current maps from the US National Weather Service (NOAA). Each opens as an image.</p></div>
+<section class="card"><div class="moremaps">
+  <div><b>Storms</b><a target="_blank" rel="noopener" href="https://www.spc.noaa.gov/products/outlook/day1otlk.png">Thunderstorm outlook, today</a><a target="_blank" rel="noopener" href="https://radar.weather.gov/ridge/standard/CONUS_0.gif">Radar, lower 48 states</a></div>
+  <div><b>Fronts</b><a target="_blank" rel="noopener" href="https://www.wpc.ncep.noaa.gov/sfc/namussfcwbg.gif">Surface analysis, now</a><a target="_blank" rel="noopener" href="https://www.wpc.ncep.noaa.gov/noaa/noaad1.gif">Fronts and weather, today</a><a target="_blank" rel="noopener" href="https://www.wpc.ncep.noaa.gov/basicwx/92fndfd.gif">Fronts forecast, 12 hours</a><a target="_blank" rel="noopener" href="https://www.wpc.ncep.noaa.gov/basicwx/94fndfd.gif">Fronts forecast, 24 hours</a></div>
+  <div><b>Wind, temperature and rain</b><a target="_blank" rel="noopener" href="https://graphical.weather.gov/images/conus/WindSpd1_conus.png">Surface wind speed</a><a target="_blank" rel="noopener" href="https://graphical.weather.gov/images/conus/WindGust1_conus.png">Wind gusts</a><a target="_blank" rel="noopener" href="https://aviationweather.gov/data/products/gfa/F03_gfa_sfc_us.png">Aviation surface forecast, 3 hours</a><a target="_blank" rel="noopener" href="https://graphical.weather.gov/images/conus/T1_conus.png">Temperature</a><a target="_blank" rel="noopener" href="https://graphical.weather.gov/images/conus/PoP121_conus.png">Rain probability, next 12 hours</a><a target="_blank" rel="noopener" href="https://www.wpc.ncep.noaa.gov/qpf/fill_94qwbg.gif">Rainfall forecast, today</a></div>
+  <div><b>Alaska</b><a target="_blank" rel="noopener" href="https://radar.weather.gov/ridge/standard/ALASKA_0.gif">Alaska radar</a><a target="_blank" rel="noopener" href="https://graphical.weather.gov/images/alaska/WindSpd1_alaska.png">Alaska surface wind</a></div>
+</div></section>
 <div class="sec" id="offer"><h2>What a flight forecast includes</h2><p>A map shows where turbulence is. A flight forecast works out whether your aircraft will be in it.</p></div>
 <div class="tiles">
   <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12 L21 12 M3 8 L3 16 M21 8 L21 16"/></svg></div><h3>A ride bar, gate to gate</h3><p>One bar for the whole flight. Green is smooth; orange and red mark the stretches where turbulence is forecast.</p></div>
@@ -354,21 +367,36 @@ const gArea = L.layerGroup().addTo(m1), gPirep = L.layerGroup().addTo(m2);
 const gRoute = [L.layerGroup().addTo(m1), L.layerGroup().addTo(m2), L.layerGroup().addTo(m3)];
 /* World turbulence forecast: one image per altitude and time from the Aviation Weather Center, via our server. */
 m3.createPane('world').style.zIndex = 350;
-const WLEVELS = [['393', '24,000 ft'], ['301', '30,000 ft'], ['250', '34,000 ft'], ['197', '39,000 ft']];
-let wLevel = '250', wAhead = 0;
+const WLEVELS = [['595', '14,000 ft'], ['506', '18,000 ft'], ['393', '24,000 ft'], ['344', '27,000 ft'], ['301', '30,000 ft'], ['250', '34,000 ft'], ['197', '39,000 ft'], ['148', '45,000 ft']];
+const WKINDS = {edr: ['Turbulence', 'Light to severe', '#ccff99,#d6f400,#ffcc00,#ff8e00,#ff6600,#cc0000'], wind: ['Jet stream', 'Strong to strongest wind', '#00ffee,#00d060,#c8e000'], cb: ['Storms', 'Thunderstorm cloud', '#9a9a9a,#e6e6e6']};
+let wLevel = '250', wAhead = 0, wKind = 'edr';
+const gWorldSig = L.layerGroup().addTo(m3);
 const world = L.imageOverlay('', [[-75.940536, -179.983902], [75.940536, 179.983902]], {pane: 'world', opacity: .8}).addTo(m3);
 async function drawWorld() {
   $('wlevels').innerHTML = WLEVELS.map(([v, t]) => `<button type="button" class="${v === wLevel ? 'on' : ''}" data-v="${v}">${t}</button>`).join(' ');
-  $('whours').innerHTML = [0, 6, 12, 24].map(a => `<button type="button" class="${a === wAhead ? 'on' : ''}" data-a="${a}">${a ? '+' + a + 'h' : 'Now'}</button>`).join(' ');
-  const r = await fetch(API + `/api/world.png?level=${wLevel}&ahead=${wAhead}`);
+  $('wkinds').innerHTML = Object.entries(WKINDS).map(([v, k]) => `<button type="button" class="${v === wKind ? 'on' : ''}" data-k="${v}">${k[0]}</button>`).join(' ');
+  $('wlevels').hidden = wKind === 'cb';
+  $('wsw').style.background = `linear-gradient(90deg,${WKINDS[wKind][2]})`; $('wleg').textContent = WKINDS[wKind][1];
+  drawWorldSig();
+  $('whours').innerHTML = [0, 6, 12, 18, 24, 36, 48].map(a => `<button type="button" class="${a === wAhead ? 'on' : ''}" data-a="${a}">${a ? '+' + a + 'h' : 'Now'}</button>`).join(' ');
+  const r = await fetch(API + `/api/world.png?level=${wLevel}&ahead=${wAhead}&kind=${wKind}`);
   if (!r.ok) { $('wvalid').textContent = 'World forecast not available right now'; return; }
   world.setUrl(URL.createObjectURL(await r.blob()));
   $('wvalid').textContent = 'Forecast for ' + new Date(r.headers.get('X-Valid') * 1000).toLocaleString([], {weekday: 'short', hour: 'numeric', minute: '2-digit'});
 }
+/* SIGMETs cover the whole world: the ones valid at the chosen time are outlined on the world map. */
+function drawWorldSig() {
+  gWorldSig.clearLayers(); if (!W) return;
+  const t = W.now + wAhead * 3600;
+  W.sigmets.filter(s => s.from <= t && t <= s.to).forEach(s => L.polygon(s.pts, {color: css('--sev'), weight: 2, fillOpacity: .18}).addTo(gWorldSig)
+    .bindTooltip(s.kind === 'CONVECTIVE' ? 'Thunderstorm area' : 'Significant turbulence'));
+}
+$('wkinds').onclick = e => { if (e.target.dataset.k) { wKind = e.target.dataset.k; drawWorld(); } };
 $('wlevels').onclick = e => { if (e.target.dataset.v) { wLevel = e.target.dataset.v; drawWorld(); } };
 $('whours').onclick = e => { if (e.target.dataset.a) { wAhead = +e.target.dataset.a; drawWorld(); } };
-drawWorld(); setInterval(drawWorld, 1800000);
 let W = null, F = null, viewHour = 0;
+const hiddenReports = new Set();
+drawWorld(); setInterval(drawWorld, 1800000);
 /* Live US rain radar (NEXRAD mosaic from Iowa State Mesonet, free, no key). It shows now, not the forecast hours. */
 m1.createPane('radar').style.zIndex = 350;
 const RADAR = 'https://mesonet.agron.iastate.edu/cache/tile.py/1.0.0/nexrad-n0q-900913/{z}/{x}/{y}.png?t=';
@@ -400,14 +428,18 @@ function drawMaps() {
   $('hours').innerHTML = [0, 3, 6, 9].map(h => `<button type="button" class="${h === viewHour ? 'on' : ''}" data-h="${h}">${h ? '+' + h + 'h' : 'Now'}</button>`).join(' ');
   gPirep.clearLayers();
   W.pireps.forEach(p => {
-    const k = PIREP.find(x => x[0].test(p.tb)); if (!k) return;
+    const k = PIREP.find(x => x[0].test(p.tb)); if (!k || hiddenReports.has(k[3])) return;
     L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'pr', iconSize: [34, 26],
       html: `<span style="color:${css(k[1])}">${k[2]}<small>${p.fl ?? ''}</small></span>`})}).addTo(gPirep)
       .bindTooltip(`${k[3]} at ${p.fl ? p.fl * 100 + ' ft' : 'unknown altitude'}, ${utc(p.t)}`);
   });
   const ts = W.pireps.map(p => p.t);
+  drawWorldSig();
   $('pvalid').textContent = ts.length ? `Reports from ${utc(Math.min(...ts))} to ${utc(Math.max(...ts))}` : '';
 }
+$('pf').onclick = e => { const el = e.target.closest('[data-k]'); if (!el || !W) return;
+  hiddenReports.has(el.dataset.k) ? hiddenReports.delete(el.dataset.k) : hiddenReports.add(el.dataset.k);
+  el.classList.toggle('off', hiddenReports.has(el.dataset.k)); drawMaps(); };
 $('hours').onclick = e => { if (e.target.dataset.h) { viewHour = +e.target.dataset.h; drawMaps(); } };
 
 /* ---------- flight ---------- */
@@ -484,17 +516,32 @@ function drawFlight() {
   $('segs').innerHTML = landed ? '' : ahead.map(r => `<li><i class="dot" style="background:${css(LV[r.lv][0])}"></i>${local(r.items[0].t)} to ${local(r.items[r.items.length - 1].t)}: ${LV[r.lv][1]}` +
     (r.lv === 'mod' || r.lv === 'sev' ? `, around ${Math.round(r.items[0].fl * 100).toLocaleString()} ft` : '') +
     (r.lv === 'none' ? (inUS(r.items[0].p) ? ' (issued about 12 hours ahead)' : ' (outside the US forecast area; only severe warnings are checked)') : '') + '</li>').join('');
+  drawMore();
   if (landed) { clearInterval(F.timer); F = null; }
+}
+/* Gate and runway times against schedule, the plane flying in, and other days of this flight (from FlightAware). */
+function drawMore() {
+  const el = $('more'), T = F && F.times; el.hidden = !T; if (!T) return;
+  const late = m => m < 5 ? 'on time' : Math.round(m) + ' min late';
+  const row = (name, t, gate) => { const best = t.actual || t.est || t.sched, d = best - (t.sched || best);
+    return `<tr><td>${name}${gate ? ' <small>gate ' + gate + '</small>' : ''}</td><td class="${d >= 900 ? 'late' : ''}"><b>${best ? local(best) : '-'}</b>${t.actual || !best ? '' : ' <small>est.</small>'}</td><td><small>${t.sched && Math.abs(d) >= 60 ? 'scheduled ' + local(t.sched) : ''}</small></td></tr>`; };
+  let h = `<h4>Times${F.aircraft ? ' <small>' + F.aircraft + '</small>' : ''}</h4><table>` + row('Gate departure', T.out, F.gate_out) + row('Takeoff', T.off) + row('Landing', T.on) + row('Gate arrival', T.in, F.gate_in) + '</table>';
+  const a = F.avg_delay;
+  if (a && a.n > 1) h += `<p><small>Last ${a.n} trips on this route: ${late(a.dep)} leaving, ${late(a.arr)} arriving, on average.</small></p>`;
+  const i = F.inbound;
+  if (i && i.from) h += `<h4>Inbound plane</h4><p>Your plane arrives as ${i.ident || 'another flight'} from ${i.from} to ${i.to}. <span class="${i.delay >= 15 ? 'late' : ''}">${i.landed ? 'Landed' : i.status || 'Scheduled'}${i.arr ? ', at the gate ' + local(i.arr) : ''}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
+  if (F.legs && F.legs.length) h += '<h4>Other days</h4><table>' + F.legs.map(l => `<tr><td>${new Date(l.dep * 1000).toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric', timeZone: l.tz || undefined})}</td><td>${l.from} to ${l.to}</td><td class="${l.delay >= 15 || l.status === 'Cancelled' ? 'late' : ''}">${l.status === 'Cancelled' ? 'Cancelled' : l.delay == null ? (l.status || '').split(' / ')[0] : l.delay >= 5 ? l.delay + ' min late' : 'On time'}</td></tr>`).join('') + '</table>';
+  el.innerHTML = h;
 }
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
 async function loadFlight(fit) {
   const r = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + encodeURIComponent($('date').value))).json();
-  if (r.error) { $('status').textContent = r.error; $('sub').textContent = ''; $('segs').innerHTML = ''; $('bar').hidden = $('ticks').hidden = true; return; }
+  if (r.error) { $('status').textContent = r.error; $('sub').textContent = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
   if (W) W.now = Math.floor(Date.now() / 1000);
   if (r.live) {                // the free route database is often wrong: check the plane is actually on this path
     const off = Math.min(...track(r).pts.map(p => dist(p, [r.live.lat, r.live.lon])));
-    if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = '';
+    if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('more').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = '';
       $('status').textContent = `${r.callsign} is in the air, but not on the ${r.origin.iata_code} to ${r.destination.iata_code} route ${r.manual ? 'you entered' : 'in the free route database'}. Enter the From and To airports for today's flight.`; return; }
   }
   drawFlight(); syncWatch();
