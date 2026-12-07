@@ -709,11 +709,11 @@ function drawMore() {
   el.innerHTML = h;
 }
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
-let asked = 0;
+let asked = 0, AUTO = false;   /* AUTO: the link had no date, so the server picks the flight in the air now, else the nearest one */
 async function loadFlight(fit) {
-  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + encodeURIComponent($('date').value))).json();
+  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)))).json();
   if (mine !== asked) return;   // a newer search has started
-  const r = r0; $('hint').textContent = ''; if (r.error) { $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
+  const r = r0; $('hint').textContent = ''; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; if (r.error) { $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
   try {                        // remember the route in this browser, to tell the traveller when the plan changes
     const key = 'route:' + $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, '') + ':' + $('date').value, old = JSON.parse(localStorage.getItem(key) || 'null');
@@ -730,7 +730,7 @@ async function loadFlight(fit) {
       $('hint').textContent = `${r.callsign} is in the air, but not on the ${r.origin.iata_code} to ${r.destination.iata_code} route ${r.manual ? 'you entered' : 'in the free route database'}. Enter the From and To airports for today's flight.`; return; }
   }
   $('flightpage').hidden = false; drawFlight(); syncWatch();
-  if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + ($('date').value === day(0) ? '' : '/' + $('date').value);
+  if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + (wasAuto || $('date').value === day(0) ? '' : '/' + $('date').value);
     if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | TurbulenceWatch`.trim(); }
   if (fit) { document.body.dataset.flight = 1; scrollTo({top: 0, behavior: 'instant'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])]).pad(.12)); }
 }
@@ -799,7 +799,7 @@ document.querySelectorAll('.buy').forEach(b => b.onclick = async () => { if (!ME
 /* A link like /?flight=UA123&from=SFO&to=JFK opens straight on that flight. */
 const qs = new URLSearchParams(location.search);
 ['from', 'to', 'date', 'time'].forEach(k => { if (qs.get(k)) $(k).value = qs.get(k); });
-const deep = () => { const m = location.pathname.match(/^\/flight\/([A-Za-z0-9]{3,8})(?:\/(\d{4}-\d\d-\d\d))?\/?$/); if (m) $('date').value = m[2] || day(0); return m ? m[1].toUpperCase() : qs.get('flight'); };
+const deep = () => { const m = location.pathname.match(/^\/flight\/([A-Za-z0-9]{3,8})(?:\/(\d{4}-\d\d-\d\d))?\/?$/); if (m) { $('date').value = m[2] || day(0); AUTO = !m[2]; } return m ? m[1].toUpperCase() : qs.get('flight'); };
 loadWeather().then(() => { const no = deep(); if (no) { $('no').value = no; $('f').requestSubmit(); } });
 addEventListener('popstate', () => { const no = deep(); if (no && location.pathname.startsWith('/flight/')) { $('no').value = no; $('f').requestSubmit(); } else if (location.pathname === '/') { delete document.body.dataset.flight; if (F) clearInterval(F.timer); F = null; $('flightpage').hidden = true; gRoute.forEach(g => g.clearLayers()); } });
 setInterval(loadWeather, 300000);
