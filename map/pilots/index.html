@@ -23,10 +23,10 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
 :root{--bg:#F2F5FA;--card:#fff;--ink:#101828;--muted:#475467;--line:#E4E7EC;--accent:#0B5FD9;--on:#fff;--chip:#E1EBFB;--chipink:#0B3F94;
-  --nav:#14315F;--navink:#fff;--navsub:#C5D5F2;--land:#fff;--sea:#DCE6F2;--stroke:#9AA7B8;--field:#fff;
+  --nav:#0D2B69;--navink:#fff;--navsub:#C5D5F2;--land:#fff;--sea:#DCE6F2;--stroke:#9AA7B8;--field:#fff;
   --smooth:#1E9E4A;--light:#B38F00;--mod:#E8730C;--sev:#C2261D;--ext:#8E44C7;--none:#B8C2CC;--flown:#DFE5EA;--low:#D4A800;--wind:#2E9C8A}
 @media(prefers-color-scheme:dark){:root{--bg:#0B1426;--card:#16223B;--ink:#fff;--muted:#AEBBD4;--line:#2A3A5E;--accent:#5AA2FF;--on:#06101F;--chip:#22335A;--chipink:#CFE0FF;
-  --nav:#060D1A;--land:#1B2A47;--sea:#0B1426;--stroke:#4A5F8C;--field:#0F1A30;
+  --nav:#071B45;--land:#1B2A47;--sea:#0B1426;--stroke:#4A5F8C;--field:#0F1A30;
   --smooth:#3DDC84;--light:#F2D04A;--mod:#FFA24A;--sev:#FF6B61;--ext:#C99BF0;--none:#5C6B88;--flown:#33425F;--low:#F2D04A;--wind:#5FD0BD}}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
@@ -38,10 +38,10 @@ header{background:var(--nav);color:var(--navink);position:sticky;top:0;z-index:1
 nav{display:flex;gap:4px;flex-wrap:wrap;flex:1}
 nav a{color:var(--navsub);text-decoration:none;font-weight:600;font-size:.95rem;padding:10px 12px;border-radius:10px}
 nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
-.pill{background:#fff;color:#14315F;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:999px;text-decoration:none}
+.pill{background:#fff;color:#0D2B69;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:999px;text-decoration:none}
 main{max-width:1500px;margin:0 auto;padding:0 18px 18px}
-.herowrap{background:linear-gradient(90deg,rgba(8,20,45,.82),rgba(8,20,45,.45) 38%,rgba(8,20,45,0) 62%),url(/hero.jpg) center 55%/cover no-repeat #3b5f8f;color:#fff}
-@media(max-width:900px){.herowrap{background:linear-gradient(180deg,rgba(8,20,45,.65),rgba(8,20,45,.75)),url(/hero.jpg) 62% 50%/cover no-repeat #3b5f8f}}
+.herowrap{background:linear-gradient(90deg,rgba(9,30,80,.82),rgba(9,30,80,.45) 38%,rgba(9,30,80,0) 62%),url(/hero.jpg) center 55%/cover no-repeat #3b5f8f;color:#fff}
+@media(max-width:900px){.herowrap{background:linear-gradient(180deg,rgba(9,30,80,.65),rgba(9,30,80,.75)),url(/hero.jpg) 62% 50%/cover no-repeat #3b5f8f}}
 .hero{max-width:1500px;margin:0 auto;padding:96px 18px 72px;min-height:calc(100vh - 60px);text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .herowrap .lede,.herowrap .trust{color:#E3E8F2}
 .herowrap .card{color:var(--ink)}
@@ -63,6 +63,7 @@ details.more{flex-basis:100%;font-size:.9rem;color:var(--muted)}
 details.more summary{cursor:pointer;font-weight:600;padding:6px 0}
 details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 #status{margin:16px 0 0;font-weight:700;font-size:1.1rem}
+#notes p{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--chip);color:var(--ink);font-size:.9rem}
 #sub{margin:4px 0 0;color:var(--muted);font-size:.9rem}
 #bar{display:flex;height:26px;border-radius:13px;overflow:hidden;margin-top:14px;gap:2px}
 #bar div{height:100%}
@@ -109,7 +110,7 @@ details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 .tile:hover{transform:translateY(-4px);box-shadow:0 2px 4px rgba(16,24,40,.08),0 18px 40px rgba(16,24,40,.14)}
 .how>div:hover .il{transform:scale(1.05)}.il{transition:transform .3s ease}
 form>button,.pill{transition:transform .15s ease,filter .15s ease}form>button:hover,.pill:hover{transform:translateY(-1px);filter:brightness(1.1)}
-header{background:color-mix(in srgb,var(--nav) 82%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
+header{background:color-mix(in srgb,var(--nav) 94%,transparent);backdrop-filter:saturate(1.6) blur(14px);-webkit-backdrop-filter:saturate(1.6) blur(14px)}
 .hero h1,.hero .lede,.hero .flight,.hero .trust{animation:up .9s cubic-bezier(.2,.7,.2,1) both}.hero .lede{animation-delay:.1s}.hero .flight{animation-delay:.2s}.hero .trust{animation-delay:.3s}
 @keyframes up{from{opacity:0;transform:translateY(24px)}}
 @media(prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.hero *{animation:none!important}html{scroll-behavior:auto}}
@@ -214,6 +215,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     </form>
     <div id="mine" hidden></div>
     <p id="status">Try it with any US flight today or tomorrow.</p>
+    <div id="notes"></div>
     <p id="sub"></p>
     <div id="bar" hidden></div><div id="ticks" hidden></div>
     <ul id="segs"></ul>
@@ -518,6 +520,22 @@ function drawFlight() {
     (F.live ? 'In the air now; using its live position. ' : (F.scheduled ? `Not in the air yet; using the scheduled departure and a cruise of ${((F.cruise || 360) * 100).toLocaleString()} ft. ` : 'Not seen in the air; using the departure time you entered and a cruise of 36,000 ft. ')) +
     (near ? `${near} pilot report${near > 1 ? 's' : ''} of moderate or worse turbulence near the route in the last 2 hours. ` : '') +
     `Updated ${local(W.now)}; refreshes every 5 minutes.`;
+  /* Plain explanations: what the bumps are, and what the route does about storms. */
+  const notes = [];
+  if (!landed) {
+    const soon = S[0].t - W.now < 3 * 3600, storms = W.sigmets.filter(g => g.kind === 'CONVECTIVE' && g.to >= W.now && g.from <= arr);
+    const inStorm = p => storms.some(g => inside(p, g.pts)), left = S.filter(s => s.lv !== 'flown').map(s => s.p);
+    const spread = legs => legs.slice(1).flatMap((b, i) => { const a = legs[i], n = Math.max(1, Math.round(dist(a, b) / 40)); return Array.from({length: n + 1}, (_, j) => gc(a, b, j / n)); });
+    if (bumpy.length) notes.push(bumpy.some(r => r.items.some(s => inStorm(s.p)))
+      ? 'Part of the route crosses a thunderstorm warning area. Pilots see the storm cells on their radar and steer around them, so the ride is often better than the warning suggests.'
+      : 'The bumps forecast here are clear-air turbulence. It is uncomfortable, not dangerous: the aircraft is built for far stronger, and the pilots have this same forecast. Keep your seatbelt fastened while seated.');
+    if (soon && storms.length && F.path && !F.past_route && !left.some(inStorm) && spread([[F.origin.latitude, F.origin.longitude], [F.destination.latitude, F.destination.longitude]]).some(inStorm))
+      notes.push(`Good to know: the route your airline filed passes around a thunderstorm area that sits on the direct line from ${F.origin.iata_code} to ${F.destination.iata_code}.`);
+    if (F.earlier && F.path) notes.push(soon && spread(F.earlier).some(inStorm) && !left.some(inStorm)
+      ? 'The route was changed since you first checked. The new one keeps clear of a thunderstorm area the earlier route crossed.'
+      : 'The route was changed since you first checked. Airlines re-plan routes for weather, winds and traffic; this forecast follows the new one.');
+  }
+  $('notes').innerHTML = notes.map(n => `<p>${n}</p>`).join('');
   $('segs').innerHTML = landed ? '' : ahead.map(r => `<li><i class="dot" style="background:${css(LV[r.lv][0])}"></i>${local(r.items[0].t)} to ${local(r.items[r.items.length - 1].t)}: ${LV[r.lv][1]}` +
     (r.lv === 'mod' || r.lv === 'sev' ? `, around ${Math.round(r.items[0].fl * 100).toLocaleString()} ft` : '') +
     (r.lv === 'none' ? ' (below 14,000 ft or more than 48 hours ahead)' : '') + '</li>').join('');
@@ -550,12 +568,20 @@ function drawMore() {
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
 async function loadFlight(fit) {
   const r = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + encodeURIComponent($('date').value))).json();
-  if (r.error) { $('status').textContent = r.error; $('sub').textContent = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
+  if (r.error) { $('status').textContent = r.error; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
+  try {                        // remember the route in this browser, to tell the traveller when the plan changes
+    const key = 'route:' + $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, '') + ':' + $('date').value, old = JSON.parse(localStorage.getItem(key) || 'null');
+    const far = (x, y) => x.some(p => !y.some(q => dist(p, q) < 120));
+    let earlier = old && old.earlier;
+    if (old && old.path && r.path && !r.past_route && !old.past && (far(old.path, r.path) || far(r.path, old.path))) earlier = old.path;
+    F.earlier = earlier || null;
+    if (r.path) localStorage.setItem(key, JSON.stringify({path: r.path, past: !!r.past_route, earlier: F.earlier}));
+  } catch (e) {}
   if (W) W.now = Math.floor(Date.now() / 1000);
   if (r.live) {                // the free route database is often wrong: check the plane is actually on this path
     const off = Math.min(...track(r).pts.map(p => dist(p, [r.live.lat, r.live.lon])));
-    if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('more').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = '';
+    if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('more').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = ''; $('notes').innerHTML = '';
       $('status').textContent = `${r.callsign} is in the air, but not on the ${r.origin.iata_code} to ${r.destination.iata_code} route ${r.manual ? 'you entered' : 'in the free route database'}. Enter the From and To airports for today's flight.`; return; }
   }
   drawFlight(); syncWatch();
