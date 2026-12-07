@@ -63,7 +63,9 @@ details.more{flex-basis:100%;font-size:.9rem;color:var(--muted)}
 details.more summary{cursor:pointer;font-weight:600;padding:6px 0}
 details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 #status{margin:6px 0 0;font-weight:700;font-size:1.1rem}#hint{margin:14px 0 0;color:var(--muted);font-size:.92rem}
-#flightpage{background:var(--bg);padding:28px 18px 8px}.fp{max-width:1100px;margin:0 auto}
+body[data-flight] .herowrap{background:var(--nav)}body[data-flight] .hero{min-height:0;padding:14px 18px;display:block}body[data-flight] .hero h1,body[data-flight] .hero .lede,body[data-flight] #hint:empty{display:none}
+body[data-flight] .hero .flight{animation:none;max-width:1100px;margin:0 auto;padding:12px 16px;box-shadow:none}
+#flightpage{background:var(--bg);padding:22px 18px 8px}.fp{max-width:1100px;margin:0 auto}
 #fhead{background:var(--card);border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06)}
 .fh-top{display:flex;gap:18px;align-items:center}.fh-logo{width:72px;height:72px;border-radius:16px;background:#fff;border:1px solid var(--line);object-fit:contain;padding:8px;flex:none}
 .fh-top h2{margin:0;font-size:2rem;letter-spacing:-.02em;line-height:1.1}.fh-top .ids{color:var(--muted);font-size:.95rem;margin-top:2px}
@@ -78,15 +80,16 @@ details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 .fh-stats{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-top:8px;font-size:.9rem;color:var(--muted)}.fh-stats>div:last-child{text-align:right}.fh-stats em{display:inline-block;font-style:normal;background:var(--nav);color:#fff;border-radius:6px;padding:3px 10px;font-weight:700;font-size:.88rem;margin-bottom:3px}
 .fh-note{margin:14px 0 0;color:var(--muted);font-size:.9rem}
 #flightpage .fgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:18px;margin-top:18px;align-items:start}#flightpage .fgrid.one{grid-template-columns:1fr}#flightpage h3{padding:0}.fcard{padding:24px;width:100%;box-sizing:border-box}.fcard h3{padding:0}.fcard h3{margin:0;font-size:1.15rem}
-#fmapcard,#factscard,#trackcard{margin-top:18px}#fmapcard{padding:10px}#m4{height:460px;border-radius:14px;background:var(--sea);isolation:isolate}.fmapnote{display:block;color:var(--muted);padding:8px 8px 2px;font-size:.8rem}
-.fplane{white-space:nowrap}.fplane i{display:block;width:26px;height:26px;font:normal 26px/26px sans-serif;text-align:center;color:#178a45}.fplane span{position:absolute;left:30px;top:-8px;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:3px 8px;font-size:.78rem;font-weight:700;line-height:1.35}
-.aplabel{background:none;border:0;box-shadow:none;font-weight:800;color:var(--ink);padding:0}.aplabel:before{display:none}
+#fmapcard,#factscard,#trackcard,#legscard{margin-top:18px}#facts h4{grid-column:1/-1;margin:6px 0 -4px;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-top:1px solid var(--line);padding-top:12px}#facts h4:first-child{border:0;padding-top:0;margin-top:0}
+#legs{overflow:auto;margin-top:12px}#legs table{width:100%;border-collapse:collapse;font-size:.92rem}#legs th{text-align:left;color:var(--muted);font-weight:600;font-size:.8rem;padding:6px 10px 6px 0}#legs td{padding:9px 10px 9px 0;border-top:1px solid var(--line);white-space:nowrap}#legs tr.sep td{border:0;padding:14px 0 2px;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}#legs a{color:var(--accent);font-weight:700;text-decoration:none}#legs .late{color:var(--mod);font-weight:700}#fmapcard{padding:10px}#m4{height:560px;border-radius:14px;background:#0b1d3a;isolation:isolate}#m4 .leaflet-bar a{background:#16294a;color:#dfe8f7;border-color:#2c4268}.fmapnote{display:block;color:var(--muted);padding:8px 8px 2px;font-size:.8rem}
+.fplane{white-space:nowrap}.fplane i{display:block;width:44px;height:44px;filter:drop-shadow(0 0 6px rgba(77,255,106,.7))}.fplane i svg{width:44px;height:44px;display:block}.fplane span{position:absolute;left:50px;top:-6px;background:rgba(7,19,40,.82);color:#7dff8f;border:1px solid rgba(125,255,143,.35);border-radius:8px;padding:5px 10px;font-size:.9rem;font-weight:700;line-height:1.35}.fplane span b{font-size:1.02rem;color:#fff}
+.aplabel{background:none;border:0;box-shadow:none;font-weight:800;font-size:1rem;color:#ffe45c;padding:0;text-shadow:0 1px 3px #000}.aplabel:before{display:none}
 #facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 24px;margin:16px 0 0}#facts div{min-width:0}#facts dt{color:var(--muted);font-size:.82rem}#facts dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}#facts .wide{grid-column:1/-1}#facts .wide dd{font-weight:500;font-size:.9rem}
 #graph svg{width:100%;height:auto;display:block;margin-top:12px}#graph .lg{display:flex;gap:18px;font-size:.85rem;color:var(--muted);margin-top:12px}#graph .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
 #tracklog{max-height:340px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px}#tracklog table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}#tracklog th{position:sticky;top:0;background:var(--nav);color:#fff;text-align:right;padding:8px 10px;font-weight:700}#tracklog td{text-align:right;padding:6px 10px;border-top:1px solid var(--line)}#tracklog th:first-child,#tracklog td:first-child{text-align:left}
-@media(max-width:800px){#m4{height:320px}}
+@media(max-width:800px){#m4{height:360px}}
 #lock{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:18px}#lock h4{margin:14px 0 4px;font-size:1.05rem}#lock p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
-.fakebar{display:flex;gap:2px;height:26px;border-radius:13px;overflow:hidden;filter:blur(5px);opacity:.75}.fakebar i{flex:3;background:var(--smooth)}.fakebar i:nth-child(2){flex:1;background:var(--mod)}.fakebar i:nth-child(4){flex:1.4;background:var(--light)}
+.fakebar{height:26px;border-radius:13px;background:var(--line);filter:blur(6px);opacity:.9}.fakebar i{display:none}
 #lock a.buy2{display:inline-block;background:var(--accent);color:#fff;font-weight:700;padding:11px 18px;border-radius:12px;text-decoration:none}#lock a.alt2{display:inline-block;margin-left:12px;font-weight:700;color:var(--accent);text-decoration:none}
 @media(max-width:800px){#flightpage .fgrid{grid-template-columns:1fr}.fh-top h2{font-size:1.5rem}.fh-logo{width:56px;height:56px}.fh-ends .code{font-size:1.7rem}.fh-ends .tm{font-size:1.1rem}}
 #notes p{margin:8px 0 0;padding:10px 12px;border-radius:12px;background:var(--chip);color:var(--ink);font-size:.9rem}
@@ -210,6 +213,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 (function () { var h = new Date().getHours(), set = h < 6 || h >= 18 ? [8, 10] : [7, 5, 1, 2], n = set[Math.floor(Math.random() * set.length)], u = '/hero/h' + n + '.jpg';
   window.HERO = n; document.documentElement.style.setProperty('--hero', 'url(' + u + ')'); if (n === 13) document.documentElement.style.setProperty('--heroy', '92%');
   var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; document.head.appendChild(l); })();</script>
+<script>if (/^\/flight\//.test(location.pathname)) document.documentElement.dataset.flightpath = 1;</script>
 </head>
 <body>
 <header><div class="bar">
@@ -250,7 +254,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 </div>
 <div id="flightpage" hidden><div class="fp">
   <div id="fhead"></div>
-  <section class="card fcard" id="fmapcard"><div id="m4"></div><small class="fmapnote">Solid line: flown so far. Dashed line: planned route. Rain radar from RainViewer.</small></section>
+  <section class="card fcard" id="fmapcard"><div id="m4"></div><small class="fmapnote">Green line: flown so far. Dashed line: planned route. Rain radar from RainViewer.</small></section>
   <div class="fgrid">
     <section class="card fcard"><h3>Turbulence on this flight</h3>
       <p id="status"></p>
@@ -266,7 +270,8 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     </section>
     <section class="card fcard" id="morecard"><div id="more" hidden></div></section>
   </div>
-  <section class="card fcard" id="factscard"><h3>Flight details</h3><dl id="facts"></dl></section>
+  <section class="card fcard" id="factscard"><h3>Aircraft details</h3><dl id="facts"></dl></section>
+  <section class="card fcard" id="legscard" hidden><h3 id="legstitle">Past and upcoming flights</h3><div id="legs"></div></section>
   <section class="card fcard" id="trackcard" hidden><h3>Track log</h3><div id="graph"></div><div id="tracklog"></div></section>
 </div></div>
 <main>
@@ -392,6 +397,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 const API = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : 'https://fdpxpxc4klpkmi4ag6s6dqgmge0rhbeq.lambda-url.us-east-1.on.aws';
 /* Offline: sw.js keeps the last copy of the page, maps and any flight already looked up. */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
+if (document.documentElement.dataset.flightpath) document.body.dataset.flight = 1;
 const FULL = (location.pathname.match(/^\/map\/(us|pilots|world)\/?$/) || [])[1];
 if (FULL) document.body.dataset.full = FULL;
 { const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), {threshold: .12});
@@ -412,7 +418,7 @@ fetch('https://api.rainviewer.com/public/weather-maps.json').then(r => r.json())
 /* Plain outline base map (countries, then US states), no tile service needed. */
 Promise.all(['world-atlas@2/countries-110m.json', 'us-atlas@3/states-10m.json'].map(u => fetch('https://cdn.jsdelivr.net/npm/' + u).then(r => r.json())))
   .then(([w, us]) => [m1, m2, m3, m4].forEach(m => {
-    const st = {pane: 'base', interactive: false, style: {color: css('--stroke'), weight: 1, fillColor: css('--land'), fillOpacity: 1}};
+    const st = {pane: 'base', interactive: false, style: m === m4 ? {color: '#3b527a', weight: 1, fillColor: '#1a2d4f', fillOpacity: 1} : {color: css('--stroke'), weight: 1, fillColor: css('--land'), fillOpacity: 1}};
     L.geoJSON(topojson.feature(w, w.objects.countries), st).addTo(m);
     L.geoJSON(topojson.feature(us, us.objects.states), st).addTo(m); }));
 const gArea = L.layerGroup().addTo(m1), gPirep = L.layerGroup().addTo(m2);
@@ -632,29 +638,36 @@ function drawHead() {
 }
 const mph = k => Math.round(k * 1.151);
 function drawFMap(runs, member, landed, here) {
-  g4.clearLayers(); const o = F.origin, d = F.destination, tr = F.track || [], green = '#178a45';
+  g4.clearLayers(); const o = F.origin, d = F.destination, tr = F.track || [], green = '#4dff6a';
   if (tr.length > 1) L.polyline(tr.map(p => [p[0], p[1]]), {color: green, weight: 4}).addTo(g4);
   runs.forEach((r, i) => { let line = r.items.map(s => s.p); if (runs[i + 1]) line.push(runs[i + 1].items[0].p);
     if (r.lv === 'flown') { if (tr.length < 2) L.polyline(line, {color: green, weight: 4}).addTo(g4); return; }
     if (runs[i - 1] && runs[i - 1].lv === 'flown' && F.live) line = [here, ...line.slice(1)];
-    L.polyline(line, member ? {color: css(LV[r.lv][0]), weight: 5} : {color: css('--accent'), weight: 3, dashArray: '8 8'}).addTo(g4); });
-  [[o, 'left'], [d, 'right']].forEach(([a, dir]) => L.circleMarker([a.latitude, a.longitude], {radius: 5, color: green, fillColor: green, fillOpacity: 1}).addTo(g4).bindTooltip(a.iata_code, {permanent: true, direction: dir, className: 'aplabel', offset: [dir === 'left' ? -6 : 6, 0]}));
+    L.polyline(line, member ? {color: css(LV[r.lv][0]), weight: 5} : {color: '#7db8ff', weight: 3, dashArray: '8 8'}).addTo(g4); });
+  [[o, 'left'], [d, 'right']].forEach(([a, dir]) => L.circleMarker([a.latitude, a.longitude], {radius: 6, color: '#ffe45c', fillColor: '#ffe45c', fillOpacity: 1}).addTo(g4).bindTooltip(a.iata_code, {permanent: true, direction: dir, className: 'aplabel', offset: [dir === 'left' ? -6 : 6, 0]}));
   const air = F.live || (F.airborne && !landed);
   if (air) { const lv = F.live || {}, hdg = lv.hdg != null ? lv.hdg : (tr.length ? tr[tr.length - 1][5] : null);
     const arr = new Date(F.arr * 1000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: d.tz || undefined});
-    L.marker(here, {zIndexOffset: 500, icon: L.divIcon({className: 'fplane', iconSize: [26, 26], html: `<i style="transform:rotate(${(hdg == null ? 90 : hdg) - 90}deg)">✈</i><span>${F.callsign}${F.aircraft ? ' ' + F.aircraft : ''}<br>${lv.alt ? Math.round(lv.alt).toLocaleString() + ' ft' : ''}${lv.gs ? ' · ' + mph(lv.gs) + ' mph' : ''}<br>${o.iata_code} ${d.iata_code} ${arr}</span>`})}).addTo(g4); }
+    L.marker(here, {zIndexOffset: 500, icon: L.divIcon({className: 'fplane', iconSize: [44, 44], html: `<i style="transform:rotate(${hdg == null ? 45 : hdg}deg)"><svg viewBox="-260 -260 520 520"><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#4dff6a" stroke="#06210c" stroke-width="14"/></svg></i><span><b>${F.callsign}${F.aircraft ? ' ' + F.aircraft : ''}</b><br>${lv.alt ? Math.round(lv.alt).toLocaleString() + ' ft' : ''}${lv.gs ? ' · ' + mph(lv.gs) + ' mph' : ''}<br>${o.iata_code} ${d.iata_code} ${arr}</span>`})}).addTo(g4); }
 }
 function drawFacts() {
   const T = F.times || {}, lv = F.live, row = (k, v, wide) => v ? `<div${wide ? ' class="wide"' : ''}><dt>${k}</dt><dd>${v}</dd></div>` : '';
   const best = t => t && (t.actual || t.est || t.sched), gap = (a, b) => best(a) && best(b) && best(b) > best(a) ? Math.round((best(b) - best(a)) / 60) + ' minutes' + (a.actual && b.actual ? '' : ' (planned)') : '';
   const ad = F.airport_delays || {}, dl = (x, ap, what) => x ? `${ap.iata_code}: ${what} delayed about ${x.mins} minutes${x.reasons && x.reasons.length ? '. ' + x.reasons.join('. ') : ''}` : '';
-  $('facts').innerHTML = row('Aircraft', [F.aircraft, F.reg ? 'tail number ' + F.reg : ''].filter(Boolean).join(', ')) +
-    row('Speed now', lv && lv.gs ? `${mph(lv.gs)} mph (${Math.round(lv.gs)} knots)` : '') + row('Altitude now', lv && lv.alt ? Math.round(lv.alt).toLocaleString() + ' ft' : '') +
-    row('Planned speed', F.filed_speed ? `${mph(F.filed_speed)} mph (${F.filed_speed} knots)` : '') + row('Planned altitude', F.filed_alt ? (F.filed_alt * 100).toLocaleString() + ' ft' : '') +
-    row('Distance', F.miles ? F.miles.toLocaleString() + ' miles' : '') + row('Taxi out', gap(T.out, T.off)) + row('Taxi in', gap(T.on, T.in)) +
-    row('Baggage claim', F.baggage) + row('Also sold as', (F.codeshares || []).join(', ')) +
-    row('Airport delays', [dl(ad.from, F.origin, 'departures'), dl(ad.to, F.destination, 'arrivals')].filter(Boolean).join('<br>') || (F.airport_delays && !F.far ? 'None reported at either airport' : '')) +
-    row('Filed route', F.route_text, true);
+  const o = F.origin, d = F.destination, direct = Math.round(dist([o.latitude, o.longitude], [d.latitude, d.longitude]) * 0.621);
+  const now2 = (v, plan) => v && plan ? `${v} <small>(planned ${plan})</small>` : v || (plan ? plan + ' <small>(planned)</small>' : '');
+  const grp = (t, h) => h ? `<h4>${t}</h4>` + h : '';
+  $('facts').innerHTML = grp('Aircraft', row('Aircraft type', F.aircraft_name ? `${F.aircraft_name}${F.aircraft ? ' (' + F.aircraft + ')' : ''}` : F.aircraft) + row('Registration', F.reg) + row('Airline', F.name || F.airline)) +
+    grp('Flight data', row('Speed', now2(lv && lv.gs ? mph(lv.gs) + ' mph' : '', F.filed_speed ? mph(F.filed_speed) + ' mph' : '')) + row('Altitude', now2(lv && lv.alt ? Math.round(lv.alt).toLocaleString() + ' ft' : '', F.filed_alt ? (F.filed_alt * 100).toLocaleString() + ' ft' : '')) +
+      row('Distance', F.miles ? `Planned ${F.miles.toLocaleString()} mi <small>(direct ${direct.toLocaleString()} mi)</small>` : direct.toLocaleString() + ' mi direct') + row('Taxi out', gap(T.out, T.off)) + row('Taxi in', gap(T.on, T.in)) + row('Route', F.route_text, true)) +
+    grp('At the airport', row('Baggage claim', F.baggage) + row('Also sold as', (F.codeshares || []).join(', ')) +
+      row('Airport delays', [dl(ad.from, F.origin, 'departures'), dl(ad.to, F.destination, 'arrivals')].filter(Boolean).join('<br>') || (F.airport_delays && !F.far ? 'None reported at either airport' : '')));
+  /* Past and upcoming trips of this flight number: each row opens that day's flight. */
+  const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), L = F.legs || [], t = (x, tz) => x ? new Date(x * 1000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz || undefined}) : '';
+  const lrow = l => `<tr><td>${l.day ? `<a href="/flight/${no}/${l.day}">` : ''}${new Date(l.dep * 1000).toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', timeZone: l.tz || undefined})}${l.day ? '</a>' : ''}</td><td>${l.aircraft || ''}</td><td>${l.from} to ${l.to}</td><td>${t(l.dep, l.tz)}</td><td>${t(l.arr, l.tz_to)}</td><td class="${l.delay >= 15 || l.status === 'Cancelled' ? 'late' : ''}">${l.status === 'Cancelled' ? 'Cancelled' : l.delay == null ? (l.status || '').split(' / ')[0] : l.delay >= 5 ? 'Arrived ' + l.delay + ' min late' : 'Arrived on time'}</td></tr>`;
+  const up = L.filter(l => l.dep > F.dep), past = L.filter(l => l.dep <= F.dep).sort((x, y) => y.dep - x.dep);
+  $('legscard').hidden = !L.length; $('legstitle').textContent = `Past and upcoming ${F.iata && F.number ? F.iata + ' ' + F.number : F.callsign} flights`;
+  $('legs').innerHTML = '<table><tr><th>Date</th><th>Aircraft</th><th>Route</th><th>Departure</th><th>Arrival</th><th>Status</th></tr>' + (up.length ? '<tr class="sep"><td colspan="6">Upcoming</td></tr>' + up.map(lrow).join('') : '') + (past.length ? '<tr class="sep"><td colspan="6">Past</td></tr>' + past.map(lrow).join('') : '') + '</table>';
   $('factscard').hidden = !$('facts').innerHTML;
 }
 function drawTrack(member) {
@@ -683,7 +696,6 @@ function drawMore() {
   if (a && a.n > 1) h += `<p><small>Last ${a.n} trips on this route: ${late(a.dep)} leaving, ${late(a.arr)} arriving, on average.</small></p>`;
   const i = F.inbound;
   if (i && i.from) h += `<h4>Inbound plane</h4><p>Your plane arrives as ${i.ident || 'another flight'} from ${i.from} to ${i.to}. <span class="${i.delay >= 15 ? 'late' : ''}">${i.landed ? 'Landed' : i.status || 'Scheduled'}${i.arr ? ', at the gate ' + local(i.arr) : ''}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
-  if (F.legs && F.legs.length) h += '<h4>Other days</h4><table>' + F.legs.map(l => `<tr><td>${new Date(l.dep * 1000).toLocaleDateString([], {weekday: 'short', month: 'short', day: 'numeric', timeZone: l.tz || undefined})}</td><td>${l.from} to ${l.to}</td><td class="${l.delay >= 15 || l.status === 'Cancelled' ? 'late' : ''}">${l.status === 'Cancelled' ? 'Cancelled' : l.delay == null ? (l.status || '').split(' / ')[0] : l.delay >= 5 ? l.delay + ' min late' : 'On time'}</td></tr>`).join('') + '</table>';
   el.innerHTML = h;
 }
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
@@ -710,7 +722,7 @@ async function loadFlight(fit) {
   $('flightpage').hidden = false; drawFlight(); syncWatch();
   if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + ($('date').value === day(0) ? '' : '/' + $('date').value);
     if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | TurbulenceWatch`.trim(); }
-  if (fit) { $('flightpage').scrollIntoView({behavior: 'smooth', block: 'start'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])]).pad(.12)); }
+  if (fit) { document.body.dataset.flight = 1; scrollTo({top: 0, behavior: 'instant'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])]).pad(.12)); }
 }
 $('f').onsubmit = async e => { e.preventDefault(); if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
   await loadFlight(true); if (F) F.timer = setInterval(() => loadFlight(false), 60000); };
@@ -779,7 +791,7 @@ const qs = new URLSearchParams(location.search);
 ['from', 'to', 'date', 'time'].forEach(k => { if (qs.get(k)) $(k).value = qs.get(k); });
 const deep = () => { const m = location.pathname.match(/^\/flight\/([A-Za-z0-9]{3,8})(?:\/(\d{4}-\d\d-\d\d))?\/?$/); if (m) $('date').value = m[2] || day(0); return m ? m[1].toUpperCase() : qs.get('flight'); };
 loadWeather().then(() => { const no = deep(); if (no) { $('no').value = no; $('f').requestSubmit(); } });
-addEventListener('popstate', () => { const no = deep(); if (no && location.pathname.startsWith('/flight/')) { $('no').value = no; $('f').requestSubmit(); } else if (location.pathname === '/') { if (F) clearInterval(F.timer); F = null; $('flightpage').hidden = true; gRoute.forEach(g => g.clearLayers()); } });
+addEventListener('popstate', () => { const no = deep(); if (no && location.pathname.startsWith('/flight/')) { $('no').value = no; $('f').requestSubmit(); } else if (location.pathname === '/') { delete document.body.dataset.flight; if (F) clearInterval(F.timer); F = null; $('flightpage').hidden = true; gRoute.forEach(g => g.clearLayers()); } });
 setInterval(loadWeather, 300000);
 </script>
 </body>
