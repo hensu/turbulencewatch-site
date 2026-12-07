@@ -575,7 +575,7 @@ function drawFlight() {
     (F.live ? 'In the air now; using its live position. ' : F.airborne ? 'In the air now. ' : (F.scheduled ? `Not in the air yet; using the scheduled departure and a cruise of ${((F.cruise || 360) * 100).toLocaleString()} ft. ` : 'Not seen in the air; using the departure time you entered and a cruise of 36,000 ft. ')) +
     (near && member ? `${near} pilot report${near > 1 ? 's' : ''} of moderate or worse turbulence near the route in the last 2 hours. ` : '') +
     (F.far ? 'This date is more than 2 days away, so the times and route are taken from this flight\'s recent trips. The turbulence forecast starts 48 hours before departure. ' : '') +
-    `Updated ${local(W.now)}; refreshes every 5 minutes.`;
+    `Updated ${local(W.now)}. Reload the page for the latest.`;
   /* Plain explanations: what the bumps are, and what the route does about storms. */
   const notes = [];
   if (!landed) {
@@ -732,7 +732,7 @@ async function loadFlight(fit) {
   if (fit) { document.body.dataset.flight = 1; scrollTo({top: 0, behavior: 'instant'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]]).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])]).pad(.12)); }
 }
 $('f').onsubmit = async e => { e.preventDefault(); if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
-  await loadFlight(true); if (F) F.timer = setInterval(() => { if (!document.hidden) loadFlight(false); }, 60000); };   /* no refreshing while the tab is in the background */
+  await loadFlight(true); };   /* looked up once; the visitor reloads the page for newer data (each lookup is paid) */
 $('date').addEventListener('click', () => { try { $('date').showPicker(); } catch (e) {} });   /* the whole field opens the calendar, not only the small icon */
 const now = new Date(); $('date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); $('time').value = now.toTimeString().slice(0, 5);
 /* Accounts: sign in, and "My flights" saved on the server. */
