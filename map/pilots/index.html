@@ -68,7 +68,7 @@ body[data-flight] .herowrap{background:var(--nav)}body[data-flight] .hero{min-he
 body[data-flight] .hero{padding:8px 18px}body[data-flight] .hero .flight{animation:none;max-width:1100px;margin:0 auto;padding:8px 12px;box-shadow:none;border-radius:16px}
 body[data-flight] #f{align-items:center}body[data-flight] #f>label{font-size:0;gap:0}body[data-flight] #f>label input{font-size:1rem;padding-top:8px;padding-bottom:8px;min-height:0}body[data-flight] #f>button{min-height:0;padding:10px 16px;border-radius:12px}
 body[data-flight] details.more:not([open]){flex-basis:auto;margin-left:auto}body[data-flight] details.more summary{padding:0}
-#flightpage{background:var(--bg);padding:22px 18px 8px}.fp{max-width:1100px;margin:0 auto}
+#flightpage{background:var(--bg);padding:22px 18px 8px}#date{cursor:pointer}.fp{max-width:1100px;margin:0 auto}
 #fhead{background:var(--card);border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06)}
 .fh-top{display:flex;gap:18px;align-items:center}.fh-logo{width:72px;height:72px;border-radius:16px;background:#fff;border:1px solid var(--line);object-fit:contain;padding:8px;flex:none}
 .fh-top h2{margin:0;font-size:2rem;letter-spacing:-.02em;line-height:1.1}.fh-top .ids{color:var(--muted);font-size:.95rem;margin-top:2px}
@@ -258,7 +258,6 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 <div id="flightpage" hidden><div class="fp">
   <div id="fhead"></div>
   <section class="card fcard" id="fmapcard"><div id="m4"></div><small class="fmapnote">Green line: flown so far. Dashed line: planned route. Rain radar from RainViewer.</small></section>
-  <section class="card fcard" id="trackcard" hidden><h3>Speed, altitude and track log</h3><div id="graph"></div><div id="tracklog"></div></section>
   <div class="fgrid">
     <section class="card fcard"><h3>Turbulence on this flight</h3>
       <p id="status"></p>
@@ -274,6 +273,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     </section>
     <section class="card fcard" id="morecard"><div id="more" hidden></div></section>
   </div>
+  <section class="card fcard" id="trackcard" hidden><h3>Speed, altitude and track log</h3><div id="graph"></div><div id="tracklog"></div></section>
   <section class="card fcard" id="factscard"><h3>Aircraft details</h3><dl id="facts"></dl></section>
   <section class="card fcard" id="legscard" hidden><h3 id="legstitle">Past and upcoming flights</h3><div id="legs"></div></section>
 </div></div>
@@ -733,6 +733,7 @@ async function loadFlight(fit) {
 }
 $('f').onsubmit = async e => { e.preventDefault(); if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
   await loadFlight(true); if (F) F.timer = setInterval(() => loadFlight(false), 60000); };
+$('date').addEventListener('click', () => { try { $('date').showPicker(); } catch (e) {} });   /* the whole field opens the calendar, not only the small icon */
 const now = new Date(); $('date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); $('time').value = now.toTimeString().slice(0, 5);
 /* Accounts: sign in, and "My flights" saved on the server. */
 /* Supabase project "turbulencewatch": Auth for sign-in, table public.flights (row-level security: each user sees only their own rows). The key below is the public client key. */
