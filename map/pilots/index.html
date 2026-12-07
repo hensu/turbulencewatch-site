@@ -636,6 +636,7 @@ function drawHead() {
 }
 const mph = k => Math.round(k * 1.151);
 function drawFMap(runs, member, landed, here) {
+  document.querySelector('.fmapnote').textContent = member ? 'Green line: flown so far. Coloured line: the route ahead and its forecast. Rain radar from RainViewer.' : 'Direct line between the two airports' + (F.live ? '' : ', with the position estimated from the flight times') + '. The filed route and the flown track are for members. Rain radar from RainViewer.';
   g4.clearLayers(); const o = F.origin, d = F.destination, tr = F.track || [], green = '#4dff6a';
   if (tr.length > 1) L.polyline(tr.map(p => [p[0], p[1]]), {color: green, weight: 4}).addTo(g4);
   runs.forEach((r, i) => { let line = r.items.map(s => s.p); if (runs[i + 1]) line.push(runs[i + 1].items[0].p);
