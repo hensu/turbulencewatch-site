@@ -88,7 +88,7 @@ body[data-flight] details.more:not([open]){flex-basis:auto;margin-left:auto}body
 .aplabel{background:none;border:0;box-shadow:none;font-weight:800;font-size:1rem;color:#ffe45c;padding:0;text-shadow:0 1px 3px #000}.aplabel:before{display:none}
 #facts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px 24px;margin:16px 0 0}#facts div{min-width:0}#facts dt{color:var(--muted);font-size:.82rem}#facts dd{margin:2px 0 0;font-weight:700;overflow-wrap:anywhere}#facts .wide{grid-column:1/-1}#facts .wide dd{font-weight:500;font-size:.9rem}
 #graph svg{width:100%;height:auto;display:block;margin-top:12px}#graph .lg{display:flex;gap:18px;font-size:.85rem;color:var(--muted);margin-top:12px}#graph .lg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
-#tracklog{max-height:340px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px}#tracklog table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}#tracklog th{position:sticky;top:0;background:var(--nav);color:#fff;text-align:right;padding:8px 10px;font-weight:700}#tracklog td{text-align:right;padding:6px 10px;border-top:1px solid var(--line)}#tracklog th:first-child,#tracklog td:first-child{text-align:left}
+#tracklog{max-height:340px;overflow:auto;margin-top:14px;border:1px solid var(--line);border-radius:12px}#tracklog table{width:100%;border-collapse:collapse;font-size:.86rem;font-variant-numeric:tabular-nums}#tracklog th{position:sticky;top:0;background:var(--nav);color:#fff;text-align:right;padding:8px 10px;font-weight:700}#tracklog td{text-align:right;padding:6px 10px;border-top:1px solid var(--line)}#tracklog th:first-child,#tracklog td:first-child{text-align:left}#tracklog tr:nth-child(even) td{background:rgba(127,127,127,.06)}#tracklog tr.ev td{background:rgba(90,162,255,.14);font-weight:700;text-align:left}#tracklog tr.ev td:first-child{font-weight:400}#tracklog tr.taxi td{background:rgba(255,214,90,.28);font-weight:700;text-align:left}#tracklog{max-height:460px}
 @media(max-width:800px){#m4{height:360px}}
 #lock{margin-top:14px;border:1px solid var(--line);border-radius:16px;padding:18px}#lock h4{margin:14px 0 4px;font-size:1.05rem}#lock p{margin:0 0 14px;color:var(--muted);font-size:.92rem}
 .fakebar{height:26px;border-radius:13px;background:var(--line);filter:blur(6px);opacity:.9}.fakebar i{display:none}
@@ -674,7 +674,7 @@ function drawFacts() {
 }
 function drawTrack(member) {
   const tr = F.track || []; $('trackcard').hidden = !member || tr.length < 2; if ($('trackcard').hidden) return;
-  const w = 1000, h = 260, l = 70, r = 70, t = 10, b = 30, t0 = tr[0][4], t1 = Math.max(tr[tr.length - 1][4], t0 + 60);
+  const w = 1000, h = 260, l = 70, r = 70, t = 10, b = 30, T = F.times || {}, pick = t => t && (t.actual || t.est || t.sched), t0 = tr[0][4], t1 = Math.max(tr[tr.length - 1][4], t0 + 60, pick(T.on) || 0);
   const x = v => l + (v - t0) / (t1 - t0) * (w - l - r), ya = v => h - b - Math.min(v, 50000) / 50000 * (h - t - b), ys = v => h - b - Math.min(mph(v), 800) / 800 * (h - t - b);
   const path = f => tr.map((p, i) => (i ? 'L' : 'M') + x(p[4]).toFixed(1) + ' ' + f(p).toFixed(1)).join('');
   let grid = ''; for (let i = 0; i <= 5; i++) { const y = h - b - i / 5 * (h - t - b); grid += `<line x1="${l}" x2="${w - r}" y1="${y}" y2="${y}" stroke="var(--line)"/><text x="${l - 8}" y="${y + 4}" text-anchor="end">${(i * 10000).toLocaleString()} ft</text><text x="${w - r + 8}" y="${y + 4}">${i * 160} mph</text>`; }
@@ -683,8 +683,16 @@ function drawTrack(member) {
   $('graph').innerHTML = `<div class="lg"><span><i style="background:#d9a520"></i>Altitude ${last[2].toLocaleString()} ft</span><span><i style="background:#5aa2ff"></i>Speed ${mph(last[3])} mph</span></div>
     <svg viewBox="0 0 ${w} ${h}" font-size="13" fill="var(--muted)">${grid}<path d="${path(p => ya(p[2]))}" fill="none" stroke="#d9a520" stroke-width="3"/><path d="${path(p => ys(p[3]))}" fill="none" stroke="#5aa2ff" stroke-width="3"/></svg>`;
   const arrow = c => c == null ? '' : '↑↗→↘↓↙←↖'[Math.round(c / 45) % 8] + ' ' + Math.round(c) + '°';
-  $('tracklog').innerHTML = '<table><tr><th>Time</th><th>Latitude</th><th>Longitude</th><th>Course</th><th>Knots</th><th>mph</th><th>Feet</th><th>Climb, ft/min</th></tr>' + tr.slice().reverse().map((p, i, a) => { const q = a[i + 1], rate = q && p[4] > q[4] ? Math.round((p[2] - q[2]) / ((p[4] - q[4]) / 60)) : 0;
-    return `<tr><td>${new Date(p[4] * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit', second: '2-digit'})}</td><td>${p[0].toFixed(3)}</td><td>${p[1].toFixed(3)}</td><td>${arrow(p[5])}</td><td>${Math.round(p[3])}</td><td>${mph(p[3])}</td><td>${p[2].toLocaleString()}</td><td>${Math.abs(rate) >= 100 ? (rate > 0 ? '+' : '') + rate.toLocaleString() : ''}</td></tr>`; }).join('') + '</table>';
+  /* Oldest first, with the gate, takeoff and landing events in their place, like a flight log. */
+  const o = F.origin, d = F.destination, at = (t, tz) => new Date(t * 1000).toLocaleString('en-US', {weekday: 'long', hour: 'numeric', minute: '2-digit', second: '2-digit', timeZoneName: 'short', timeZone: tz || undefined});
+  const when = t => new Date(t * 1000).toLocaleTimeString([], {weekday: 'short', hour: 'numeric', minute: '2-digit', second: '2-digit'});
+  const ev = (t, text) => t ? `<tr class="ev"><td>${when(t)}</td><td colspan="7">${text}</td></tr>` : '', taxi = (a, b) => a && b && b > a ? `<tr class="taxi"><td colspan="8">Taxi time: ${Math.round((b - a) / 60)} minutes</td></tr>` : '';
+  const A = k => T[k] && T[k].actual;
+  $('tracklog').innerHTML = '<table><tr><th>Time</th><th>Latitude</th><th>Longitude</th><th>Course</th><th>Knots</th><th>mph</th><th>Feet</th><th>Climb, ft/min</th></tr>' +
+    ev(A('out'), `Left gate (${o.iata_code}) at ${A('out') ? at(A('out'), o.tz) : ''}`) + taxi(A('out'), A('off')) + ev(A('off'), `Departure (${o.iata_code}) at ${A('off') ? at(A('off'), o.tz) : ''}`) +
+    tr.map((p, i) => { const q = tr[i - 1], rate = q && p[4] > q[4] ? Math.round((p[2] - q[2]) / ((p[4] - q[4]) / 60)) : 0;
+      return `<tr><td>${when(p[4])}</td><td>${p[0].toFixed(4)}</td><td>${p[1].toFixed(4)}</td><td>${arrow(p[5])}</td><td>${Math.round(p[3])}</td><td>${mph(p[3])}</td><td>${p[2].toLocaleString()}</td><td>${Math.abs(rate) >= 100 ? rate.toLocaleString() + (rate > 0 ? ' ↑' : ' ↓') : ''}</td></tr>`; }).join('') +
+    ev(A('on'), `Arrival (${d.iata_code}) at ${A('on') ? at(A('on'), d.tz) : ''}`) + taxi(A('on'), A('in')) + ev(A('in'), `Gate arrival (${d.iata_code}) at ${A('in') ? at(A('in'), d.tz) : ''}`) + '</table>';
 }
 function drawMore() {
   const el = $('more'), T = F && F.times; el.hidden = !T; if (!T) return;
