@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Your account | TurbulenceWatch</title>
+<meta name="description" content="Your TurbulenceWatch plan, saved flights and account settings.">
+<link rel="canonical" href="https://turbulencewatch.com/account/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="TurbulenceWatch">
+<meta property="og:title" content="Your account | TurbulenceWatch">
+<meta property="og:description" content="Your TurbulenceWatch plan, saved flights and account settings.">
+<meta property="og:url" content="https://turbulencewatch.com/account/">
+<meta property="og:image" content="https://turbulencewatch.com/assets/icon.png">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
+<link rel="stylesheet" href="/blog/blog.css">
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-7JZYDWMX1N"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7JZYDWMX1N');</script>
+
+</head>
+<body>
+<header><div class="wrap">
+  <a class="brand" href="/"><span class="logo"><svg viewBox="0 0 30 30" aria-hidden="true"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123A8C"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="url(#twg)" stroke="#fff" stroke-opacity=".28"/><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#fff" transform="translate(16.86 13.14) rotate(45) scale(.042)"/></svg></span>TurbulenceWatch</a>
+  <nav><a href="/map/us">US map</a><a href="/map/world">World map</a><a href="/blog/">Guides</a><a class="cta" href="/#top">Check my flight</a></nav>
+</div></header>
+<main class="wrap post">
+<h1>Your account</h1>
+<meta name="robots" content="noindex">
+<style>
+.acard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 18px}.acard h2{margin:0 0 12px;font-size:1.15rem}
+.arow{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}.arow:first-of-type{border-top:0}.arow span{color:var(--muted)}.arow b{text-align:right}
+.abtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.ab{font:inherit;font-weight:700;border-radius:12px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--accent);text-decoration:none}
+.ab.main{background:var(--accent);border-color:var(--accent);color:#fff}.ab.danger{color:#c62828}.ab:disabled{opacity:.6;cursor:default}
+.anote{color:var(--muted);font-size:.92rem;margin:12px 0 0}.afl{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:600}.afl:first-of-type{border-top:0}
+dialog{border:0;border-radius:20px;padding:24px;background:var(--card);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:rgba(6,13,26,.55)}dialog h2{margin:0 0 10px}
+</style>
+<p class="lede" id="astate">Loading your account…</p>
+<div id="abody" hidden>
+<section class="acard"><h2>Sign-in</h2>
+  <div class="arow"><span>Email</span><b id="aemail"></b></div>
+  <div class="abtns"><button class="ab" id="aout" type="button">Sign out</button></div>
+</section>
+<section class="acard"><h2>Plan</h2>
+  <div class="arow"><span>Plan</span><b id="aplan"></b></div>
+  <div class="arow" id="arenewrow"><span>Renews</span><b id="arenew"></b></div>
+  <div class="arow" id="acredrow"><span>Single flight forecasts left</span><b id="acred"></b></div>
+  <div class="abtns"><button class="ab main" id="amanage" type="button">Manage subscription</button><a class="ab" id="aplans" href="/#plans">See plans</a></div>
+  <p class="anote" id="amnote">Manage subscription opens our payment provider's secure page, where you can cancel, switch plan, change your card and download receipts. If you cancel, the plan stays active until the end of the period you paid for.</p>
+  <p class="anote" id="aerr" role="alert"></p>
+</section>
+<section class="acard"><h2>Saved flights</h2><div id="aflights"></div></section>
+<section class="acard"><h2>Delete account</h2>
+  <p class="anote" style="margin-top:0">Deletes your account and saved flights for good. Any subscription is cancelled immediately, with no refund for the time left.</p>
+  <div class="abtns"><button class="ab danger" id="adel" type="button">Delete account</button></div>
+</section>
+</div>
+<dialog id="adlg"><h2>Delete your account?</h2><p>This cannot be undone. Your account, plan and saved flights are removed now.</p>
+  <div class="abtns"><button class="ab danger" id="adelgo" type="button">Yes, delete my account</button><button class="ab" id="adelno" type="button">Keep my account</button></div><p class="anote" id="adelerr" role="alert"></p></dialog>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const $ = id => document.getElementById(id), sb = supabase.createClient('https://oiinuzfkqkbqduqvkskb.supabase.co', 'sb_publishable_IEcLMJi9xh3AH3kA2JMZpg_AqQft-2Z');
+const PLAN = {free: 'Free', trip: 'Traveler', frequent: 'Frequent Flyer'};
+(async () => {
+  const {data: {session}} = await sb.auth.getSession();
+  if (!session) { location.replace('/#signin'); return; }
+  const {data: p} = await sb.from('profiles').select('plan, plan_period, plan_renews_at, single_credits, stripe_customer_id').maybeSingle(), prof = p || {};
+  const {data: fl} = await sb.from('flights').select('flight_no, date').order('date');
+  const paid = prof.plan === 'trip' || prof.plan === 'frequent';
+  $('aemail').textContent = session.user.email;
+  $('aplan').textContent = (PLAN[prof.plan] || 'Free') + (paid ? (prof.plan_period === 'year' ? ', yearly' : ', monthly') : '');
+  $('arenewrow').hidden = !(paid && prof.plan_renews_at); if (prof.plan_renews_at) $('arenew').textContent = new Date(prof.plan_renews_at).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'});
+  $('acredrow').hidden = !prof.single_credits; $('acred').textContent = prof.single_credits || 0;
+  $('amanage').hidden = $('amnote').hidden = !prof.stripe_customer_id; $('amanage').textContent = paid ? 'Manage subscription' : 'Payments and receipts'; $('aplans').hidden = paid;
+  $('aflights').innerHTML = (fl || []).length ? '' : '<p class="anote" style="margin:0">No saved flights. Look up a flight and press "Watch this flight".</p>';
+  (fl || []).forEach(f => { const a = document.createElement('a'); a.className = 'afl'; a.href = `/flight/${f.flight_no}/${f.date}`; a.textContent = `${f.flight_no} · ${new Date(f.date + 'T12:00').toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})}`; $('aflights').append(a); });
+  $('astate').hidden = true; $('abody').hidden = false;
+})();
+$('aout').onclick = async () => { await sb.auth.signOut(); location.href = '/'; };
+$('amanage').onclick = async () => { $('amanage').disabled = true; $('aerr').textContent = '';
+  const {data} = await sb.functions.invoke('account', {body: {action: 'portal'}});
+  if (data && data.url) { location.href = data.url; return; }
+  $('amanage').disabled = false; $('aerr').textContent = 'That page could not be opened. Please try again, or email support@turbulencewatch.com.'; };
+$('adel').onclick = () => $('adlg').showModal(); $('adelno').onclick = () => $('adlg').close();
+$('adelgo').onclick = async () => { $('adelgo').disabled = true; $('adelerr').textContent = '';
+  const {data} = await sb.functions.invoke('account', {body: {action: 'delete'}});
+  if (data && data.deleted) { await sb.auth.signOut(); location.href = '/'; return; }
+  $('adelgo').disabled = false; $('adelerr').textContent = 'Your account could not be deleted and nothing was changed. Please try again, or email support@turbulencewatch.com.'; };
+</script>
+</main>
+<footer><div class="wrap">
+  <span>© 2026 TurbulenceWatch</span>
+  <a href="/">Home</a><a href="/map/us">US turbulence map</a><a href="/map/pilots">Pilot reports</a><a href="/map/world">World map</a><a href="/blog/">Blog</a><a href="/support/">Support</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a>
+  <span class="note">For passenger information only. Not for flight planning or navigation.</span>
+</div></footer>
+</body>
+</html>
