@@ -159,7 +159,7 @@ details.q p{margin:10px 0 0;color:var(--muted)}
 .foot b{font-weight:700}
 .sw{display:inline-block;width:14px;height:14px;border-radius:4px;margin-right:6px;vertical-align:-2px}
 .hours{display:inline-flex;gap:6px;flex-wrap:wrap}
-#more{margin-top:14px;font-size:.92rem}#more h4{margin:14px 0 6px;font-size:1rem}#more table{border-collapse:collapse;width:100%}#more td{padding:4px 10px 4px 0;vertical-align:top}#more .late{color:var(--mod);font-weight:700}#more small{color:var(--muted)}
+#more{margin-top:14px;font-size:.92rem}#more h4{margin:14px 0 6px;font-size:1rem}#more table{border-collapse:collapse;width:100%}#more td{padding:4px 10px 4px 0;vertical-align:top}#more .prog{height:6px;border-radius:99px;background:var(--line);margin:8px 0 10px;overflow:hidden}#more .prog i{display:block;height:100%;background:var(--accent);border-radius:99px}#more .late{color:var(--mod);font-weight:700}#more small{color:var(--muted)}
 .pf span[data-k]{cursor:pointer}.pf span.off{opacity:.4;text-decoration:line-through}
 .moremaps{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:18px}.moremaps b{display:block;margin-bottom:6px}.moremaps a{display:block;padding:3px 0}
 .hours button{background:var(--chip);color:var(--chipink);border:0;padding:8px 13px;font-weight:700;font-size:.84rem;border-radius:999px}
@@ -530,7 +530,16 @@ function drawMore() {
   const late = m => m < 5 ? 'on time' : Math.round(m) + ' min late';
   const row = (name, t, gate) => { const best = t.actual || t.est || t.sched, d = best - (t.sched || best);
     return `<tr><td>${name}${gate ? ' <small>gate ' + gate + '</small>' : ''}</td><td class="${d >= 900 ? 'late' : ''}"><b>${best ? local(best) : '-'}</b>${t.actual || !best ? '' : ' <small>est.</small>'}</td><td><small>${t.sched && Math.abs(d) >= 60 ? 'scheduled ' + local(t.sched) : ''}</small></td></tr>`; };
-  let h = `<h4>Times${F.aircraft ? ' <small>' + F.aircraft + '</small>' : ''}</h4><table>` + row('Gate departure', T.out, F.gate_out) + row('Takeoff', T.off) + row('Landing', T.on) + row('Gate arrival', T.in, F.gate_in) + '</table>';
+  const off = T.off.actual || T.off.est || T.off.sched, on = T.on.actual || T.on.est || T.on.sched, nowT = Date.now() / 1000;
+  const span = s => { const m = Math.max(0, Math.floor(s / 60)); return m >= 1440 ? `${Math.floor(m / 1440)} d ${Math.floor(m % 1440 / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m + ' min'; };
+  let p = '';
+  if (off && on > off) { const air = T.off.actual && !T.on.actual, done = !!T.on.actual, fr = done ? 1 : air ? Math.min(1, Math.max(0, (nowT - off) / (on - off))) : 0;
+    p = `<h4>${done ? 'Landed' : air ? 'In the air' : 'Not departed yet'}${F.status ? ' <small>' + F.status.split(' / ').pop() + '</small>' : ''}</h4><div class="prog"><i style="width:${fr * 100}%"></i></div><table><tr>` +
+      (air ? `<td>Took off<br><b>${local(off)}</b></td><td>In the air<br><b>${span(nowT - off)}</b></td><td>Time left<br><b>${span(on - nowT)}</b></td>`
+       : done ? `<td>Took off<br><b>${local(off)}</b></td><td>Flight time<br><b>${span(on - off)}</b></td><td>Landed<br><b>${span(nowT - on)} ago</b></td>`
+       : `<td>Takes off<br><b>${local(off)}</b></td><td>Leaves in<br><b>${span(off - nowT)}</b></td><td>Flight time<br><b>${span(on - off)}</b></td>`) + '</tr></table>' +
+      (air && F.live ? `<p><small>Now at ${Math.round(F.live.alt).toLocaleString()} ft${F.live.gs ? ', ' + Math.round(F.live.gs * 1.151) + ' mph over the ground' : ''}. Lands about ${local(on)}.</small></p>` : ''); }
+  let h = p + `<h4>Times${F.aircraft ? ' <small>' + F.aircraft + '</small>' : ''}</h4><table>` + row('Gate departure', T.out, F.gate_out) + row('Takeoff', T.off) + row('Landing', T.on) + row('Gate arrival', T.in, F.gate_in) + '</table>';
   const a = F.avg_delay;
   if (a && a.n > 1) h += `<p><small>Last ${a.n} trips on this route: ${late(a.dep)} leaving, ${late(a.arr)} arriving, on average.</small></p>`;
   const i = F.inbound;
