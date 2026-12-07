@@ -40,8 +40,8 @@ nav a{color:var(--navsub);text-decoration:none;font-weight:600;font-size:.95rem;
 nav a:hover{color:#fff;background:rgba(255,255,255,.1)}
 .pill{background:#fff;color:#0D2B69;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:999px;text-decoration:none}
 main{max-width:1500px;margin:0 auto;padding:0 18px 18px}
-.herowrap{background:linear-gradient(90deg,rgba(9,30,80,.82),rgba(9,30,80,.45) 38%,rgba(9,30,80,0) 62%),url(/hero.jpg) center 55%/cover no-repeat #3b5f8f;color:#fff}
-@media(max-width:900px){.herowrap{background:linear-gradient(180deg,rgba(9,30,80,.65),rgba(9,30,80,.75)),url(/hero.jpg) 62% 50%/cover no-repeat #3b5f8f}}
+.herowrap{background:linear-gradient(90deg,rgba(9,30,80,.82),rgba(9,30,80,.45) 38%,rgba(9,30,80,0) 62%),var(--hero,url(/hero/h1.jpg)) center var(--heroy,55%)/cover no-repeat #3b5f8f;color:#fff}
+@media(max-width:900px){.herowrap{background:linear-gradient(180deg,rgba(9,30,80,.65),rgba(9,30,80,.75)),var(--hero,url(/hero/h1.jpg)) 62% 50%/cover no-repeat #3b5f8f}}
 .hero{max-width:1500px;margin:0 auto;padding:96px 18px 72px;min-height:calc(100vh - 60px);text-align:left;display:flex;flex-direction:column;align-items:flex-start;justify-content:center}
 .herowrap .lede,.herowrap .trust{color:#E3E8F2}
 .herowrap .card{color:var(--ink)}
@@ -206,6 +206,10 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 .fnote{display:flex;flex-wrap:wrap;gap:8px 28px;justify-content:space-between;margin-top:40px;padding-top:20px;border-top:1px solid rgba(255,255,255,.16);font-size:.8rem}
 .fnote a{color:inherit}
 </style>
+<script>/* Header picture: night photos from 6 pm to 6 am in the visitor's own time, daytime photos otherwise. One is picked per visit and preloaded. */
+(function () { var h = new Date().getHours(), set = h < 6 || h >= 18 ? [13, 8, 10] : [7, 5, 1, 2], n = set[Math.floor(Math.random() * set.length)], u = '/hero/h' + n + '.jpg';
+  window.HERO = n; document.documentElement.style.setProperty('--hero', 'url(' + u + ')'); if (n === 13) document.documentElement.style.setProperty('--heroy', '92%');
+  var l = document.createElement('link'); l.rel = 'preload'; l.as = 'image'; l.href = u; document.head.appendChild(l); })();</script>
 </head>
 <body>
 <header><div class="bar">
@@ -381,7 +385,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <div><b>Company</b><a href="#">About</a><a href="#">Contact</a><a href="#">Support</a></div>
     <div><b>Legal</b><a href="#">Privacy</a><a href="#">Terms</a><a href="#">Cookies</a></div>
   </div>
-  <div class="fnote"><span>© 2026 TurbulenceWatch. All rights reserved.</span><span>For passenger information only. Not for flight planning or navigation.</span><span>Photo: Julian Herzog, <a href="https://commons.wikimedia.org/wiki/File:Airbus_A350-941_F-WWCF_MSN002_ILA_Berlin_2016_17.jpg">CC BY 4.0</a></span></div>
+  <div class="fnote"><span>© 2026 TurbulenceWatch. All rights reserved.</span><span>For passenger information only. Not for flight planning or navigation.</span><span id="credit"></span></div>
 </div></footer>
 <script>
 /* The API runs on AWS Lambda; the local dev server (127.0.0.1) serves the same paths itself. */
@@ -394,6 +398,9 @@ if (FULL) document.body.dataset.full = FULL;
   document.querySelectorAll(FULL ? 'x-none' : '.sec, .tile, .how > div, main > .card, .maps > .card, details.q').forEach((el, i) => { el.classList.add('rv'); el.style.transitionDelay = (el.matches('.tile, .how > div') ? (Array.prototype.indexOf.call(el.parentNode.children, el) * 90) : 0) + 'ms'; io.observe(el); }); }
 if (matchMedia('(prefers-reduced-motion: reduce)').matches) document.querySelectorAll('svg.il').forEach(s => { s.setCurrentTime(3.3); s.pauseAnimations(); });
 const $ = id => document.getElementById(id);
+{ const C = {13: ['Dave Barker', 'CC BY-SA 4.0', 'BACF_departure_London_city_Airport.JPG'], 8: ['Quintin Soloviev', 'CC BY-SA 4.0', 'ANA_777-300_Taking_off_from_JFK.jpg'], 10: ['Ronnie Robertson', 'CC BY-SA 2.0', 'Departing_Sumburgh_IMG_5638_(31317497102).jpg'],
+    7: ['Mike McBey', 'CC BY 2.0', 'A6-EDQ,_Airbus_A380_of_Emirates,_seen_just_after_take_off,_2017_(40125610763).jpg'], 5: ['LuvsMG481', 'CC BY-SA 4.0', 'A7-APG_Qatar_A380_unusual_takeoff_Perth.jpg'], 1: ['Julian Herzog', 'CC BY 4.0', 'Airbus_A350-941_F-WWCF_MSN002_ILA_Berlin_2016_17.jpg'], 2: ['Aaron Davis', 'CC BY-SA 4.0', 'Air_Canada_Boeing_777-300ER_C-FRAM.jpg']}[window.HERO || 1];
+  $('credit').innerHTML = `Photo: ${C[0]}, <a href="https://commons.wikimedia.org/wiki/File:${C[2]}">${C[1]}</a>`; }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const mk = id => { const m = L.map(id, Object.assign({zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false}, FULL ? {} : {scrollWheelZoom: false, dragging: false, zoomControl: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false})).setView([38.5, -96.5], 4.25);
   if (!FULL) m.getContainer().addEventListener('click', () => { location.href = '/map/' + {m1: 'us', m2: 'pilots', m3: 'world'}[id] + (location.search || (F ? '?flight=' + encodeURIComponent($('no').value) + '&date=' + $('date').value : '')); });
