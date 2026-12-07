@@ -601,7 +601,7 @@ function drawFlight() {
 }
 /* Gate and runway times against schedule, the plane flying in, and other days of this flight (from FlightAware). */
 /* Members: Traveler, Frequent Flyer, or a single-flight purchase. Everyone else sees the flight status and the headline only. */
-const isMember = () => ME.plan === 'trip' || ME.plan === 'frequent' || ME.credits > 0;
+const isMember = () => !!(F && F.member) || ME.plan === 'trip' || ME.plan === 'frequent' || ME.credits > 0;
 /* The flight header: airline, status, both airports with local times, and how far along it is. */
 function drawHead() {
   const T = F.times || {}, o = F.origin, d = F.destination, nowT = Date.now() / 1000;
@@ -669,7 +669,7 @@ function drawFacts() {
   $('factscard').hidden = !$('facts').innerHTML;
 }
 function drawTrack(member) {
-  const tr = F.track || []; $('trackcard').hidden = tr.length < 2; if ($('trackcard').hidden) return;
+  const tr = F.track || []; $('trackcard').hidden = member ? tr.length < 2 : !(F.times && F.times.off && F.times.off.actual); if ($('trackcard').hidden) return;
   if (!member) { $('tracklog').innerHTML = ''; $('tracklog').hidden = true; $('graph').innerHTML = '<div class="tlock"><div class="fakebar"></div><h4>The track log is for members</h4><p>The speed and altitude graph for this flight, and its position log from gate to gate.</p><a class="buy2" href="#plans">Track this flight for $4.99</a> <a class="alt2" href="#plans">See all plans</a></div>'; return; }
   $('tracklog').hidden = false;
   const w = 1000, h = 260, l = 70, r = 70, t = 10, b = 30, T = F.times || {}, pick = t => t && (t.actual || t.est || t.sched), t0 = tr[0][4], t1 = Math.max(tr[tr.length - 1][4], t0 + 60, pick(T.on) || 0);
@@ -710,7 +710,8 @@ function drawMore() {
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
 let asked = 0, AUTO = false;   /* AUTO: the link had no date, so the server picks the flight in the air now, else the nearest one */
 async function loadFlight(fit) {
-  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)))).json();
+  let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}   /* members get the full data; the server checks the account */
+  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {})).json();
   if (mine !== asked) return;   // a newer search has started
   const r = r0; $('hint').textContent = ''; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; if (r.error) { $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
@@ -747,7 +748,8 @@ async function loadMe() { const {data: {session}} = await sb.auth.getSession();
   await sb.from('flights').delete().lt('date', day(-1));          // landed flights are removed
   const {data} = await sb.from('flights').select('*').order('date').order('id');
   const {data: prof} = await sb.from('profiles').select('plan, single_credits').maybeSingle();
-  ME = {email: session.user.email, flights: data || [], plan: (prof || {}).plan || 'free', credits: (prof || {}).single_credits || 0}; drawMe(); if (F && W) drawFlight(); }
+  ME = {email: session.user.email, flights: data || [], plan: (prof || {}).plan || 'free', credits: (prof || {}).single_credits || 0}; drawMe(); if (F && W) drawFlight();
+  if (F && !F.member && (ME.plan === 'trip' || ME.plan === 'frequent' || ME.credits > 0)) loadFlight(false); }   /* just became a member: fetch the full data */
 const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
 function drawMe() {
   $('acct').textContent = ME.email ? 'Sign out' : 'Sign in'; $('acct').title = ME.email || '';
