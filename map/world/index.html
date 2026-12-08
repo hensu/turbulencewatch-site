@@ -52,11 +52,21 @@ h1{margin:0 0 16px;font-size:clamp(2.2rem,5vw,4rem);line-height:1.05;letter-spac
 .flight{padding:24px;width:100%;max-width:600px;text-align:left}
 .flight h2{margin:0 0 14px;font-size:1.25rem}
 form{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-label{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:5px}
+label,.lab{display:flex;flex-direction:column;font-size:.8rem;font-weight:600;color:var(--muted);gap:5px;position:relative}
+.nobox{display:flex;gap:8px;align-items:center}
+.air{display:inline-flex;align-items:center;gap:8px;background:var(--chip);color:var(--chipink);border-radius:14px;padding:7px 4px 7px 10px;font-size:.95rem;font-weight:700;white-space:nowrap}
+.air img{width:24px;height:24px;border-radius:6px;background:#fff}.air button{background:transparent;border:0;color:inherit;font-size:1.15rem;line-height:1;padding:4px 8px;opacity:.6}
+input#no::placeholder,input#num::placeholder,input#from::placeholder,input#to::placeholder{text-transform:none;font-weight:400}input#num{width:7rem;font-weight:700;font-size:1.05rem;text-transform:uppercase}input#from,input#to{width:10rem}
+.sug{position:absolute;left:0;top:100%;margin-top:6px;z-index:1200;min-width:280px;background:var(--card);border:2px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(16,24,40,.18);overflow:hidden;font-size:.9rem;text-transform:none;text-align:left}
+.sug div{display:flex;gap:12px;align-items:center;padding:9px 12px;cursor:pointer;color:var(--ink);font-weight:600}.sug div.on,.sug div:hover{background:var(--field)}
+.sug b{color:var(--accent);min-width:2.7em}.sug small{display:block;color:var(--muted);font-weight:400}.sug img{width:22px;height:22px;border-radius:5px;background:#fff}
+#found{display:flex;flex-direction:column;gap:8px;margin-top:12px}#found[hidden]{display:none}
+#found button{display:flex;gap:14px;align-items:baseline;text-align:left;background:var(--field);border:2px solid var(--line);border-radius:14px;padding:11px 14px;color:var(--ink)}#found button:hover{border-color:var(--accent)}
+#found b{color:var(--accent);min-width:4.6em}#found small{color:var(--muted);margin-left:auto}
 input,button{font:inherit}
 input{padding:12px 14px;border:2px solid var(--line);border-radius:14px;background:var(--field);color:var(--ink)}
 input:focus{outline:0;border-color:var(--accent)}
-input#no{width:9.5rem;font-weight:700;font-size:1.05rem}input#no,input#from,input#to{text-transform:uppercase}
+input#no{width:11.5rem;font-weight:700;font-size:1.05rem}input#no,input#from,input#to{text-transform:uppercase}
 button{cursor:pointer}
 form>button{background:var(--accent);color:var(--on);border:0;font-weight:700;padding:13px 20px;border-radius:14px;min-height:50px}
 details.more{flex-basis:100%;font-size:.9rem;color:var(--muted)}
@@ -66,7 +76,7 @@ details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 body[data-flight] main>#how,body[data-flight] main>.how,body[data-flight] main>#us,body[data-flight] main>.maps,body[data-flight] main>#world,body[data-flight] main>#card-world,body[data-flight] main>#offer,body[data-flight] main>.tiles:not(.plans),body[data-flight] main>#colours,body[data-flight] main>.scale,body[data-flight] main>.back{display:none}
 body[data-flight] .herowrap{background:var(--nav)}body[data-flight] .hero{min-height:0;padding:14px 18px;display:block}body[data-flight] .hero h1,body[data-flight] .hero .lede,body[data-flight] #hint:empty{display:none}
 body[data-flight] .hero{padding:8px 18px}body[data-flight] .hero .flight{animation:none;max-width:1100px;margin:0 auto;padding:8px 12px;box-shadow:none;border-radius:16px}
-body[data-flight] #f{align-items:center}body[data-flight] #f>label{font-size:0;gap:0}body[data-flight] #f>label input{font-size:1rem;padding-top:8px;padding-bottom:8px;min-height:0}body[data-flight] #f>button{min-height:0;padding:10px 16px;border-radius:12px}
+body[data-flight] #f{align-items:center}body[data-flight] #f>label,body[data-flight] #f>.lab{font-size:0;gap:0}body[data-flight] #f>label input,body[data-flight] #f>.lab input{font-size:1rem;padding-top:8px;padding-bottom:8px;min-height:0}body[data-flight] #f>button{min-height:0;padding:10px 16px;border-radius:12px}
 body[data-flight] details.more:not([open]){flex-basis:auto;margin-left:auto}body[data-flight] details.more summary{padding:0}
 #flightpage{background:var(--bg);padding:22px 18px 8px}#date{cursor:pointer}.fp{max-width:1100px;margin:0 auto}
 #fhead{background:var(--card);border-radius:22px;padding:26px;box-shadow:0 1px 2px rgba(16,24,40,.06),0 8px 24px rgba(16,24,40,.06)}
@@ -246,17 +256,18 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   <p class="lede">Enter a flight number to see where its route crosses forecast turbulence, what time you get there and how long it lasts.</p>
   <section class="card flight">
     <form id="f">
-      <label>Flight number<input id="no" placeholder="UA 1494" required></label>
+      <div class="lab">Flight number<span class="nobox"><span id="air" class="air" hidden><img alt=""><b></b><button type="button" aria-label="Change airline">&times;</button></span><input id="no" placeholder="United or UA 1494" required autocomplete="off"><input id="num" placeholder="Number" inputmode="numeric" autocomplete="off" aria-label="Flight number" hidden></span></div>
       <label>Date<input id="date" type="date" required></label>
       <button>See my forecast</button>
-      <details class="more"><summary>Flight not found? Add the route yourself</summary><div>
-        <label>From<input id="from" placeholder="SFO" size="5"></label>
-        <label>To<input id="to" placeholder="JFK" size="5"></label>
+      <details class="more"><summary>Don't know the flight number? Add the airports</summary><div>
+        <label>From<input id="from" placeholder="City or code" autocomplete="off"></label>
+        <label>To<input id="to" placeholder="City or code" autocomplete="off"></label>
         <label>Departure time (your local time)<input id="time" type="time" required></label>
       </div></details>
     </form>
     <div id="mine" hidden></div>
     <p id="hint">Try it with any flight, today or months ahead.</p>
+    <div id="found" hidden></div>
   </section>
 </div>
 </div>
@@ -725,7 +736,7 @@ async function loadWeather() { const w = await (await fetch(API + '/api/weather'
 let asked = 0, AUTO = false;   /* AUTO: the link had no date, so the server picks the flight in the air now, else the nearest one */
 async function loadFlight(fit, unlock) {
   let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}   /* members get the full data; the server checks the account */
-  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : ''), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {})).json();
+  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : ''), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {})).json();
   if (mine !== asked) return;   // a newer search has started
   const r = r0; $('hint').textContent = ''; if (r.ident) $('no').value = r.ident; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; const kind = $('from').value ? 'route' : 'number'; if (r.error) { gtag('event', 'flight_searched', {result: 'not found', kind}); $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
@@ -754,7 +765,63 @@ async function loadFlight(fit, unlock) {
     if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | TurbulenceWatch`.trim(); }
   if (fit) { document.body.dataset.flight = 1; scrollTo({top: 0, behavior: 'instant'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]].map(X)).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])].map(X)).pad(.12)); }
 }
-$('f').onsubmit = async e => { e.preventDefault(); if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
+/* ---------- look-ahead: airlines and airports ---------- */
+/* Airlines: the two-letter code travellers know, the three-letter one, and the name. */
+const AIRLINES = [["UA","UAL","United Airlines"],["AA","AAL","American Airlines"],["DL","DAL","Delta Air Lines"],["WN","SWA","Southwest Airlines"],["B6","JBU","JetBlue"],["AS","ASA","Alaska Airlines"],["NK","NKS","Spirit Airlines"],["F9","FFT","Frontier Airlines"],["HA","HAL","Hawaiian Airlines"],["G4","AAY","Allegiant Air"],["OO","SKW","SkyWest Airlines"],["YX","RPA","Republic Airways"],["MQ","ENY","Envoy Air"],["9E","EDV","Endeavor Air"],["AC","ACA","Air Canada"],["WS","WJA","WestJet"],["AM","AMX","Aeromexico"],["Y4","VOI","Volaris"],["BA","BAW","British Airways"],["VS","VIR","Virgin Atlantic"],["LH","DLH","Lufthansa"],["AF","AFR","Air France"],["KL","KLM","KLM Royal Dutch Airlines"],["IB","IBE","Iberia"],["LX","SWR","Swiss"],["OS","AUA","Austrian Airlines"],["SK","SAS","SAS Scandinavian Airlines"],["AY","FIN","Finnair"],["TP","TAP","TAP Air Portugal"],["EI","EIN","Aer Lingus"],["FR","RYR","Ryanair"],["U2","EZY","easyJet"],["W6","WZZ","Wizz Air"],["TK","THY","Turkish Airlines"],["EK","UAE","Emirates"],["QR","QTR","Qatar Airways"],["EY","ETD","Etihad Airways"],["SV","SVA","Saudia"],["LY","ELY","El Al"],["AI","AIC","Air India"],["6E","IGO","IndiGo"],["SQ","SIA","Singapore Airlines"],["CX","CPA","Cathay Pacific"],["JL","JAL","Japan Airlines"],["NH","ANA","ANA All Nippon Airways"],["KE","KAL","Korean Air"],["OZ","AAR","Asiana Airlines"],["BR","EVA","EVA Air"],["CI","CAL","China Airlines"],["CA","CCA","Air China"],["MU","CES","China Eastern"],["CZ","CSN","China Southern"],["TG","THA","Thai Airways"],["MH","MAS","Malaysia Airlines"],["GA","GIA","Garuda Indonesia"],["PR","PAL","Philippine Airlines"],["VN","HVN","Vietnam Airlines"],["QF","QFA","Qantas"],["NZ","ANZ","Air New Zealand"],["VA","VOZ","Virgin Australia"],["LA","LAN","LATAM Airlines"],["AV","AVA","Avianca"],["CM","CMP","Copa Airlines"],["G3","GLO","GOL"],["AD","AZU","Azul"],["ET","ETH","Ethiopian Airlines"],["SA","SAA","South African Airways"],["MS","MSR","EgyptAir"],["AT","RAM","Royal Air Maroc"],["KQ","KQA","Kenya Airways"],["FI","ICE","Icelandair"],["DY","NOZ","Norwegian"],["LO","LOT","LOT Polish Airlines"],["AZ","ITY","ITA Airways"],["VY","VLG","Vueling"],["SN","BEL","Brussels Airlines"],["AK","AXM","AirAsia"],["FJ","FJI","Fiji Airways"],["HU","CHH","Hainan Airlines"],["PD","POE","Porter Airlines"],["F8","FLE","Flair Airlines"],["MX","MXY","Breeze Airways"],["SY","SCX","Sun Country Airlines"],["VB","VIV","Viva Aerobus"],["UL","ALK","SriLankan Airlines"],["WY","OMA","Oman Air"],["GF","GFA","Gulf Air"],["KU","KAC","Kuwait Airways"],["RJ","RJA","Royal Jordanian"],["PK","PIA","Pakistan International Airlines"],["IX","AXB","Air India Express"],["QP","AKJ","Akasa Air"],["SG","SEJ","SpiceJet"],["TR","TGW","Scoot"],["JQ","JST","Jetstar"],["MM","APJ","Peach"],["ZG","TZP","Zipair"],["HX","CRK","Hong Kong Airlines"],["7C","JJA","Jeju Air"],["LJ","JNA","Jin Air"],["FZ","FDB","flydubai"],["G9","ABY","Air Arabia"],["XY","KNE","flynas"],["PC","PGT","Pegasus Airlines"],["A3","AEE","Aegean Airlines"],["LS","EXS","Jet2"],["BT","BTI","airBaltic"],["EW","EWG","Eurowings"],["DE","CFG","Condor"],["HV","TRA","Transavia"],["UX","AEA","Air Europa"],["AR","ARG","Aerolineas Argentinas"],["H2","SKU","Sky Airline"],["JA","JAT","JetSMART"]];
+const fold = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+const logo = code => 'https://www.gstatic.com/flights/airline_logos/70px/' + code + '.png';
+/* Matches for text with no flight number in it yet: the code first, then the name. */
+function airlineMatches(text) { const q = fold(text).replace(/\s+/g, ' ');
+  if (q.length < 2 || (/\d/.test(q) && q.length !== 2)) return [];
+  const sc = a => { const n = fold(a[2]), i = a[0].toLowerCase(), c = a[1].toLowerCase(); return i === q ? 0 : /\d/.test(q) ? -1 : c === q ? 1 : n.startsWith(q) ? 2 : (' ' + n).includes(' ' + q) ? 3 : c.startsWith(q) ? 4 : -1; };
+  return AIRLINES.map(a => [sc(a), a]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0] || x[1][2].localeCompare(y[1][2])).slice(0, 6).map(x => x[1]); }
+let AIRPORTS = null;   /* [IATA, ICAO, name, city, country, size]; loaded when an airport field is first used */
+function airportMatches(text) { const q = fold(text); if (!q || !AIRPORTS) return [];
+  const sc = a => { const c = a[0].toLowerCase(), city = fold(a[3]), n = fold(a[2]); return c === q || (q.length === 4 && a[1].toLowerCase() === q) ? 0 : c.startsWith(q) ? 1 : city.startsWith(q) ? 2 : n.startsWith(q) || n.includes(' ' + q) || city.includes(' ' + q) ? 3 : -1; };
+  const out = AIRPORTS.map(a => [sc(a), a]).filter(x => x[0] >= 0).sort((x, y) => x[0] - y[0] || x[1][5] - y[1][5] || (x[1][0] < y[1][0] ? -1 : 1)).slice(0, 6).map(x => x[1]);
+  return out.length === 1 && out[0][0].toLowerCase() === q ? [] : out; }
+/* A list under a field. rows(text) gives [{code, title, sub, img}]; pick(row) is called with the chosen one. */
+function lookAhead(input, rows, pick) {
+  const box = document.createElement('div'); box.className = 'sug'; box.hidden = true; input.parentNode.closest('label,.lab').appendChild(box);
+  let list = [], on = -1;
+  const draw = () => { box.hidden = !list.length; box.innerHTML = list.map((r, i) => `<div data-i="${i}" class="${i === on ? 'on' : ''}">${r.img ? `<img src="${r.img}" alt="">` : ''}<b>${r.code}</b><span>${r.title}${r.sub ? `<small>${r.sub}</small>` : ''}</span></div>`).join(''); };
+  const choose = i => { const r = list[i]; list = []; on = -1; draw(); if (r) pick(r); };
+  input.addEventListener('input', () => { list = rows(input.value); on = -1; draw(); });
+  input.addEventListener('keydown', e => { if (!list.length) return;
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); on = (on + (e.key === 'ArrowDown' ? 1 : -1) + list.length) % list.length; draw(); }
+    else if (e.key === 'Enter' && on >= 0) { e.preventDefault(); choose(on); }
+    else if (e.key === 'Escape') { list = []; draw(); } });
+  input.addEventListener('blur', () => setTimeout(() => { list = []; draw(); }, 150));
+  box.addEventListener('mousedown', e => { const d = e.target.closest('div[data-i]'); if (d) { e.preventDefault(); choose(+d.dataset.i); } });
+}
+/* An airline chosen from the list: it shows as a chip, and only the number is left to type. #no keeps the whole flight number. */
+let PICK = null;
+function pickAirline(a) { PICK = a; $('no').hidden = true; $('no').value = a[0]; $('air').hidden = false; $('air').querySelector('img').src = logo(a[0]); $('air').querySelector('b').textContent = a[2];
+  $('num').hidden = false; $('num').value = ''; $('num').focus(); $('hint').textContent = 'Type the flight number. Don\'t know it? Add the two airports below.'; }
+function unpick(clear) { if (!PICK) return; PICK = null; $('air').hidden = $('num').hidden = true; $('no').hidden = false; if (clear) { $('no').value = ''; $('no').focus(); } }
+lookAhead($('no'), t => airlineMatches(t).map(a => ({code: a[0], title: a[2], img: logo(a[0]), a})), r => pickAirline(r.a));
+$('num').oninput = () => { $('no').value = PICK[0] + $('num').value.replace(/[^0-9a-z]/gi, ''); };
+$('num').onkeydown = e => { if (e.key === 'Backspace' && !$('num').value) unpick(true); };
+$('air').querySelector('button').onclick = () => unpick(true);
+['from', 'to'].forEach(id => { const el = $(id);
+  el.addEventListener('focus', () => { if (!AIRPORTS) { AIRPORTS = []; fetch('/assets/airports.json').then(r => r.json()).then(j => { AIRPORTS = j; }).catch(() => { AIRPORTS = null; }); } });
+  lookAhead(el, t => airportMatches(t).map(a => ({code: a[0], title: a[3] || a[2], sub: a[2], a})), r => { el.value = r.a[0]; el.dataset.iata = r.a[0]; el.dataset.icao = r.a[1]; if (id === 'from' && !$('to').value) $('to').focus(); }); });
+/* The airport to ask the server for: the 4-letter code of the one picked from the list, else what was typed. */
+const ap = id => { const el = $(id), v = el.value.trim().toUpperCase(), hit = v.length === 3 && (AIRPORTS || []).find(a => a[0] === v); return el.dataset.icao && el.dataset.iata === v ? el.dataset.icao : hit ? hit[1] : el.value; };
+/* Airline and airports but no number: the airline's flights on that route that day, to pick from. */
+async function findFlights() { const el = $('found'), a = PICK; el.hidden = true; $('hint').textContent = `Looking for ${a[2]} flights…`;
+  let r; try { r = await (await fetch(API + '/api/find?airline=' + a[0] + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + encodeURIComponent($('date').value))).json(); } catch (e) { r = {error: 'Flight search is not available right now.'}; }
+  const clock = (t, tz) => { try { return new Date(t * 1000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz || undefined}); } catch (e) { return ''; } };
+  if (r.error || !r.flights || !r.flights.length) { $('hint').textContent = r.error || `No ${a[2]} flights found from ${$('from').value.toUpperCase()} to ${$('to').value.toUpperCase()} on that day. Check the airports and the date.`; return; }
+  gtag('event', 'flight_searched', {result: 'list', kind: 'airline route'});
+  $('hint').textContent = r.flights.length > 1 ? 'Pick your flight:' : 'One flight that day:';
+  el.innerHTML = r.flights.map(f => `<button type="button" data-no="${f.no}"><b>${f.no}</b><span>${clock(f.dep, r.tz)} to ${f.arr ? clock(f.arr, r.tz_to) : ''}</span>${f.operated ? `<small>operated as ${f.operated}</small>` : ''}</button>`).join(''); el.hidden = false; }
+$('found').onclick = e => { const b = e.target.closest('button'); if (!b) return; unpick(); $('no').value = b.dataset.no; $('from').value = $('to').value = ''; document.querySelector('details.more').open = false; $('f').requestSubmit(); };
+$('f').onsubmit = async e => { e.preventDefault();
+  if (PICK && !$('num').value.trim()) {   /* an airline with no number: list its flights between the two airports */
+    if ($('from').value.trim() && $('to').value.trim()) return findFlights();
+    document.querySelector('details.more').open = true; $('hint').textContent = 'Type the flight number, or add the two airports to see that airline\'s flights.'; return; }
+  unpick(); $('found').hidden = true; if (F) clearInterval(F.timer); F = null; $('status').textContent = 'Looking up the flight…';
   await loadFlight(true); };   /* looked up once; the visitor reloads the page for newer data (each lookup is paid) */
 $('date').addEventListener('click', () => { try { $('date').showPicker(); } catch (e) {} });   /* the whole field opens the calendar, not only the small icon */
 const now = new Date(); $('date').value = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10); $('time').value = now.toTimeString().slice(0, 5);
