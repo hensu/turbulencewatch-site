@@ -742,6 +742,8 @@ async function loadFlight(fit, unlock) {
   { const a = r.access || {}; gtag('event', 'flight_searched', {result: r.member ? 'full' : 'locked', kind});
     if (unlock && r.member) gtag('event', 'flight_unlocked', {kind: a.plan === 'trip' ? 'trip' : 'single'});
     if (!r.member) gtag('event', 'locked_shown', {plan: a.plan || 'free', kind: a.offer || (a.plan === 'trip' ? 'limit reached' : 'none')}); }
+  { const mine = (ME.flights || []).find(f => f.flight_no === $('no').value.replace(/\s+/g, '').toUpperCase() && f.date === $('date').value);   // keep the arrival current (delays)
+    if (mine && r.arr && Math.abs(r.arr * 1000 - (Date.parse(mine.arrives) || 0)) > 3e5) { mine.arrives = new Date(r.arr * 1000).toISOString(); sb.from('flights').update({arrives: mine.arrives}).eq('id', mine.id).then(() => {}); } }
   $('flightpage').hidden = false; drawFlight(); syncWatch();
   if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + (wasAuto || $('date').value === day(0) ? '' : '/' + $('date').value);
     if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | TurbulenceWatch`.trim(); }
@@ -755,10 +757,12 @@ const now = new Date(); $('date').value = new Date(now - now.getTimezoneOffset()
 /* Supabase project "turbulencewatch": Auth for sign-in, table public.flights (row-level security: each user sees only their own rows). The key below is the public client key. */
 const sb = supabase.createClient('https://oiinuzfkqkbqduqvkskb.supabase.co', 'sb_publishable_IEcLMJi9xh3AH3kA2JMZpg_AqQft-2Z');
 let ME = {email: null}, signup = false;
+/* A watched flight leaves "My flights" once it has arrived. */
+const flightOver = f => f.arrives ? Date.parse(f.arrives) < Date.now() : f.date < day(-1);
 const day = n => { const d = new Date(Date.now() + n * 864e5); return new Date(d - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
 async function loadMe() { const {data: {session}} = await sb.auth.getSession();
   if (!session) { ME = {email: null}; drawMe(); if (F && W) drawFlight(); return; }
-  await sb.from('flights').delete().lt('date', day(-1));          // landed flights are removed
+  await sb.from('flights').delete().lt('date', day(-31));         // flights stay a month as history
   const {data} = await sb.from('flights').select('*').order('date').order('id');
   const {data: prof} = await sb.from('profiles').select('plan, single_credits').maybeSingle();
   ME = {email: session.user.email, flights: data || [], plan: (prof || {}).plan || 'free', credits: (prof || {}).single_credits || 0}; drawMe(); if (F && W) drawFlight();
@@ -768,7 +772,7 @@ const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {month:
 function drawMe() {
   $('acct').textContent = ME.email ? 'Account' : 'Sign in'; $('acct').title = ME.email || '';
   document.querySelectorAll('.buy[data-plan]').forEach(b => { const mine = ME.plan === b.dataset.plan; b.disabled = mine; if (!b.dataset.t) b.dataset.t = b.textContent; b.textContent = mine ? 'Your plan' : b.dataset.t; });
-  const fl = ME.flights || []; $('mine').hidden = !fl.length; $('mine').innerHTML = fl.length ? 'My flights' : '';
+  const fl = (ME.flights || []).filter(f => !flightOver(f)); $('mine').hidden = !fl.length; $('mine').innerHTML = fl.length ? 'My flights' : '';
   fl.forEach(f => { const s = document.createElement('span'); s.className = 'fl';
     const a = document.createElement('button'); a.type = 'button'; a.textContent = `${f.flight_no} · ${fmtDay(f.date)}`;
     a.onclick = () => { $('no').value = f.flight_no; $('date').value = f.date; $('from').value = f.origin; $('to').value = f.destination; $('f').requestSubmit(); };
@@ -810,7 +814,7 @@ $('af').onsubmit = async e => { e.preventDefault(); $('aerr').textContent = '';
   $('ap').value = ''; $('auth').close(); await loadMe(); if (afterAuth) afterAuth(); };
 $('unlock').onclick = async () => { $('unlock').disabled = true; $('unlock').textContent = 'Opening the forecast…'; await loadFlight(false, true); $('unlock').disabled = false; };
 $('watch').onclick = async () => { if (!ME.email) return openAuth(() => $('watch').click());
-  const {error} = await sb.from('flights').upsert({flight_no: $('no').value.replace(/\s+/g, '').toUpperCase(), date: $('date').value, origin: $('from').value.toUpperCase().slice(0, 4), destination: $('to').value.toUpperCase().slice(0, 4)}, {onConflict: 'user_id,flight_no,date', ignoreDuplicates: true});
+  const {error} = await sb.from('flights').upsert({flight_no: $('no').value.replace(/\s+/g, '').toUpperCase(), date: $('date').value, origin: $('from').value.toUpperCase().slice(0, 4), destination: $('to').value.toUpperCase().slice(0, 4), arrives: F && F.arr ? new Date(F.arr * 1000).toISOString() : null}, {onConflict: 'user_id,flight_no,date', ignoreDuplicates: true});
   if (!error) { gtag('event', 'flight_watched'); loadMe(); } };
 /* Upgrade links (locked card, track log, watch note) lead to the plans: the website's paywall. */
 document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#plans"]'); if (!a) return;
