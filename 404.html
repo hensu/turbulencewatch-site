@@ -60,7 +60,7 @@ input#no::placeholder,input#num::placeholder,input#from::placeholder,input#to::p
 .sug{position:absolute;left:0;top:100%;margin-top:6px;z-index:1200;min-width:280px;background:var(--card);border:2px solid var(--line);border-radius:14px;box-shadow:0 12px 30px rgba(16,24,40,.18);overflow:hidden;font-size:.9rem;text-transform:none;text-align:left}
 .sug div{display:flex;gap:12px;align-items:center;padding:9px 12px;cursor:pointer;color:var(--ink);font-weight:600}.sug div.on,.sug div:hover{background:var(--field)}
 .sug b{color:var(--accent);min-width:2.7em}.sug small{display:block;color:var(--muted);font-weight:400}.sug img{width:22px;height:22px;border-radius:5px;background:#fff}
-#found{display:flex;flex-direction:column;gap:8px;margin-top:12px}#found[hidden]{display:none}
+#ts{margin-top:12px}#found{display:flex;flex-direction:column;gap:8px;margin-top:12px}#found[hidden]{display:none}
 #found button{display:flex;gap:14px;align-items:baseline;text-align:left;background:var(--field);border:2px solid var(--line);border-radius:14px;padding:11px 14px;color:var(--ink)}#found button:hover{border-color:var(--accent)}
 #found b{color:var(--accent);min-width:4.6em}#found small{color:var(--muted);margin-left:auto}
 input,button{font:inherit}
@@ -267,6 +267,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     </form>
     <div id="mine" hidden></div>
     <p id="hint">Try it with any flight, today or months ahead.</p>
+    <div id="ts" hidden></div>
     <div id="found" hidden></div>
   </section>
 </div>
@@ -405,7 +406,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 </div></footer>
 <script>
 /* The API runs on AWS Lambda; the local dev server (127.0.0.1) serves the same paths itself. */
-const API = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : 'https://fdpxpxc4klpkmi4ag6s6dqgmge0rhbeq.lambda-url.us-east-1.on.aws';
+const API = /^(127\.0\.0\.1|localhost)$/.test(location.hostname) ? '' : 'https://d1golbt8ia97pi.cloudfront.net';
 /* Offline: sw.js keeps the last copy of the page, maps and any flight already looked up. */
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js');
 if (document.documentElement.dataset.flightpath) document.body.dataset.flight = 1;
@@ -736,7 +737,7 @@ async function loadWeather() { const w = await (await fetch(API + '/api/weather'
 let asked = 0, AUTO = false;   /* AUTO: the link had no date, so the server picks the flight in the air now, else the nearest one */
 async function loadFlight(fit, unlock) {
   let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}   /* members get the full data; the server checks the account */
-  const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : ''), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {})).json();
+  const mine = ++asked, r0 = await lookup(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : ''), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {});
   if (mine !== asked) return;   // a newer search has started
   const r = r0; $('hint').textContent = ''; if (r.ident) $('no').value = r.ident; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; const kind = $('from').value ? 'route' : 'number'; if (r.error) { gtag('event', 'flight_searched', {result: 'not found', kind}); $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
@@ -808,9 +809,27 @@ $('air').querySelector('button').onclick = () => unpick(true);
   lookAhead(el, t => airportMatches(t).map(a => ({code: a[0], title: a[3] || a[2], sub: a[2], a})), r => { el.value = r.a[0]; el.dataset.iata = r.a[0]; el.dataset.icao = r.a[1]; if (id === 'from' && !$('to').value) $('to').focus(); }); });
 /* The airport to ask the server for: the 4-letter code of the one picked from the list, else what was typed. */
 const ap = id => { const el = $(id), v = el.value.trim().toUpperCase(), hit = v.length === 3 && (AIRPORTS || []).find(a => a[0] === v); return el.dataset.icao && el.dataset.iata === v ? el.dataset.icao : hit ? hit[1] : el.value; };
+/* Bot check (Cloudflare Turnstile) for lookups on the live site: passed once, the server gives a pass that is good for two hours. */
+const TS_KEY = '0x4AAAAAAGmLp21XRulJMyyb'; let PASS = null; try { PASS = JSON.parse(sessionStorage.getItem('pass') || 'null'); } catch (e) {}
+function human() {
+  if (!API) return Promise.resolve('');                    /* local development: no check */
+  if (PASS && PASS.exp > Date.now() + 60000) return Promise.resolve(PASS.v);
+  return new Promise(done => { let tries = 0;
+    if (!document.getElementById('tsjs')) { const s = document.createElement('script'); s.id = 'tsjs'; s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit'; s.async = true; document.head.appendChild(s); }
+    const end = id => { try { if (id != null) turnstile.remove(id); } catch (e) {} $('ts').hidden = true; done(PASS && PASS.exp > Date.now() ? PASS.v : ''); };
+    const go = () => { if (!window.turnstile) return ++tries > 60 ? end() : setTimeout(go, 250);
+      $('ts').hidden = false; const id = turnstile.render('#ts', {sitekey: TS_KEY, appearance: 'interaction-only', 'error-callback': () => end(id),
+        callback: async tok => { try { const r = await (await fetch(API + '/api/pass?token=' + encodeURIComponent(tok))).json();
+          if (r.pass) { PASS = {v: r.pass, exp: Date.now() + r.ttl * 1000}; try { sessionStorage.setItem('pass', JSON.stringify(PASS)); } catch (e) {} } } catch (e) {} end(id); }}); };
+    go(); }); }
+/* A paid lookup: sent with the pass; when the server says the pass is no longer good, the check runs once more. */
+async function lookup(url, opts) {
+  for (let i = 0; i < 2; i++) { const p = await human(), r = await (await fetch(url + (p ? '&pass=' + encodeURIComponent(p) : ''), opts || {})).json();
+    if (!r.check) return r; PASS = null; try { sessionStorage.removeItem('pass'); } catch (e) {} }
+  return {error: 'We could not confirm you are not a robot. Reload the page and try again.'}; }
 /* Airline and airports but no number: the airline's flights on that route that day, to pick from. */
 async function findFlights() { const el = $('found'), a = PICK; el.hidden = true; $('hint').textContent = `Looking for ${a[2]} flights…`;
-  let r; try { r = await (await fetch(API + '/api/find?airline=' + a[0] + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + encodeURIComponent($('date').value))).json(); } catch (e) { r = {error: 'Flight search is not available right now.'}; }
+  let r; try { r = await lookup(API + '/api/find?airline=' + a[0] + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + encodeURIComponent($('date').value)); } catch (e) { r = {error: 'Flight search is not available right now.'}; }
   const clock = (t, tz) => { try { return new Date(t * 1000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz || undefined}); } catch (e) { return ''; } };
   if (r.error || !r.flights || !r.flights.length) { $('hint').textContent = r.error || `No ${a[2]} flights found from ${$('from').value.toUpperCase()} to ${$('to').value.toUpperCase()} on that day. Check the airports and the date.`; return; }
   gtag('event', 'flight_searched', {result: 'list', kind: 'airline route'});
