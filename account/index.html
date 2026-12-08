@@ -66,14 +66,14 @@ const PLAN = {free: 'Free', trip: 'Traveler', frequent: 'Frequent Flyer'};
 (async () => {
   const {data: {session}} = await sb.auth.getSession();
   if (!session) { location.replace('/#signin'); return; }
-  const {data: p} = await sb.from('profiles').select('plan, plan_period, plan_renews_at, single_credits, stripe_customer_id').maybeSingle(), prof = p || {};
+  const {data: p} = await sb.from('profiles').select('plan, plan_period, plan_renews_at, single_credits, stripe_customer_id, store').maybeSingle(), prof = p || {};
   const {data: fl} = await sb.from('flights').select('flight_no, date').order('date');
   const paid = prof.plan === 'trip' || prof.plan === 'frequent';
   $('aemail').textContent = session.user.email;
   $('aplan').textContent = (PLAN[prof.plan] || 'Free') + (paid ? (prof.plan_period === 'year' ? ', yearly' : ', monthly') : '');
   $('arenewrow').hidden = !(paid && prof.plan_renews_at); if (prof.plan_renews_at) $('arenew').textContent = new Date(prof.plan_renews_at).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'});
   $('acredrow').hidden = !prof.single_credits; $('acred').textContent = prof.single_credits || 0;
-  $('amanage').hidden = $('amnote').hidden = !prof.stripe_customer_id; $('amanage').textContent = paid ? 'Manage subscription' : 'Payments and receipts'; $('aplans').hidden = paid;
+  const apple = paid && prof.store === 'apple'; $('amanage').hidden = !prof.stripe_customer_id; $('amnote').hidden = !prof.stripe_customer_id && !apple; if (apple) $('amnote').textContent = 'This plan was bought in the iPhone app. To change or cancel it, open Settings on your iPhone, tap your name, then Subscriptions.'; $('amanage').textContent = paid ? 'Manage subscription' : 'Payments and receipts'; $('aplans').hidden = paid;
   $('aflights').innerHTML = (fl || []).length ? '' : '<p class="anote" style="margin:0">No saved flights. Look up a flight and press "Watch this flight".</p>';
   (fl || []).forEach(f => { const a = document.createElement('a'); a.className = 'afl'; a.href = `/flight/${f.flight_no}/${f.date}`; a.textContent = `${f.flight_no} · ${new Date(f.date + 'T12:00').toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})}`; $('aflights').append(a); });
   $('astate').hidden = true; $('abody').hidden = false;
