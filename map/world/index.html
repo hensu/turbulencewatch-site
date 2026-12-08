@@ -723,7 +723,7 @@ async function loadFlight(fit, unlock) {
   let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}   /* members get the full data; the server checks the account */
   const mine = ++asked, r0 = await (await fetch(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent($('from').value) + '&to=' + encodeURIComponent($('to').value) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : ''), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {})).json();
   if (mine !== asked) return;   // a newer search has started
-  const r = r0; $('hint').textContent = ''; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; if (r.error) { $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
+  const r = r0; $('hint').textContent = ''; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; const kind = $('from').value ? 'route' : 'number'; if (r.error) { gtag('event', 'flight_searched', {result: 'not found', kind}); $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
   try {                        // remember the route in this browser, to tell the traveller when the plan changes
     const key = 'route:' + $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, '') + ':' + $('date').value, old = JSON.parse(localStorage.getItem(key) || 'null');
@@ -739,6 +739,9 @@ async function loadFlight(fit, unlock) {
     if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('more').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = ''; $('notes').innerHTML = ''; $('flightpage').hidden = true;
       $('hint').textContent = `${r.callsign} is in the air, but not on the ${r.origin.iata_code} to ${r.destination.iata_code} route ${r.manual ? 'you entered' : 'in the free route database'}. Enter the From and To airports for today's flight.`; return; }
   }
+  { const a = r.access || {}; gtag('event', 'flight_searched', {result: r.member ? 'full' : 'locked', kind});
+    if (unlock && r.member) gtag('event', 'flight_unlocked', {kind: a.plan === 'trip' ? 'trip' : 'single'});
+    if (!r.member) gtag('event', 'locked_shown', {plan: a.plan || 'free', kind: a.offer || (a.plan === 'trip' ? 'limit reached' : 'none')}); }
   $('flightpage').hidden = false; drawFlight(); syncWatch();
   if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + (wasAuto || $('date').value === day(0) ? '' : '/' + $('date').value);
     if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | TurbulenceWatch`.trim(); }
@@ -786,7 +789,7 @@ let afterAuth = null;
 const openAuth = then => { afterAuth = then || null; authMode(false); $('auth').showModal(); gsi(); };
 /* Google's own button, loaded only when the sign-in box opens. It runs on our address, so Google's screen says turbulencewatch.com. */
 function gsi() { const draw = () => { google.accounts.id.initialize({client_id: '787667028386-kfshk08u43ocd9m1taecar2msjnabdt8.apps.googleusercontent.com', callback: async r => {
-      const {error} = await sb.auth.signInWithIdToken({provider: 'google', token: r.credential});
+      const {error} = await sb.auth.signInWithIdToken({provider: 'google', token: r.credential}); if (!error) gtag('event', 'login', {method: 'google'});
       if (error) { $('aerr').textContent = error.message; return; }
       $('auth').close(); if (location.hash === '#signin') { location.href = '/account/'; return; } await loadMe(); if (afterAuth) afterAuth(); }});
     google.accounts.id.renderButton($('gbtn'), {theme: 'outline', size: 'large', text: 'continue_with', shape: 'pill', width: Math.min(360, $('gbtn').offsetWidth || 360)}); };
@@ -803,16 +806,27 @@ $('af').onsubmit = async e => { e.preventDefault(); $('aerr').textContent = '';
   const {data, error} = signup ? await sb.auth.signUp(cred) : await sb.auth.signInWithPassword(cred);
   if (error) { $('aerr').textContent = error.message; return; }
   if (!data.session) { $('aerr').textContent = 'Check your email to confirm your account, then sign in.'; return; }
+  gtag('event', signup ? 'sign_up' : 'login', {method: 'email'});
   $('ap').value = ''; $('auth').close(); await loadMe(); if (afterAuth) afterAuth(); };
 $('unlock').onclick = async () => { $('unlock').disabled = true; $('unlock').textContent = 'Opening the forecast…'; await loadFlight(false, true); $('unlock').disabled = false; };
 $('watch').onclick = async () => { if (!ME.email) return openAuth(() => $('watch').click());
   const {error} = await sb.from('flights').upsert({flight_no: $('no').value.replace(/\s+/g, '').toUpperCase(), date: $('date').value, origin: $('from').value.toUpperCase().slice(0, 4), destination: $('to').value.toUpperCase().slice(0, 4)}, {onConflict: 'user_id,flight_no,date', ignoreDuplicates: true});
-  if (!error) loadMe(); };
+  if (!error) { gtag('event', 'flight_watched'); loadMe(); } };
+/* Upgrade links (locked card, track log, watch note) lead to the plans: the website's paywall. */
+document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a[href="#plans"]'); if (!a) return;
+  if (a.closest('#lock, .tlock, #watchnote')) { gtag('event', 'upgrade_tapped', {source: a.closest('#watchnote') ? 'watch' : a.closest('.tlock') ? 'track' : 'flight'}); gtag('event', 'paywall_opened'); } });
 loadMe();
+/* Which map controls people use. */
+[['hours', 'us'], ['wkinds', 'world'], ['wlevels', 'world'], ['whours', 'world']].forEach(([id, map]) => { const el = $(id); if (el) el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gtag('event', 'map_option', {map, option: b.textContent.trim().toLowerCase()}); }); });
+document.querySelectorAll('[data-k]').forEach(el => { if (!el.closest('#wkinds')) el.addEventListener('click', () => gtag('event', 'map_option', {map: 'pilots', option: el.dataset.k})); });
+if ('IntersectionObserver' in window) { const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !seen.has(e.target.id)) { seen.add(e.target.id); gtag('event', e.target.id === 'plans' ? 'plans_viewed' : 'map_viewed', e.target.id === 'plans' ? {} : {map: e.target.id}); } }), {threshold: .15});
+  ['us', 'pilots', 'world', 'plans'].forEach(id => { const el = $(id); if (el) io.observe(el); }); }
 document.querySelectorAll('#bill button').forEach(b => b.onclick = () => { document.querySelectorAll('#bill button').forEach(o => o.classList.toggle('on', o === b));
   document.querySelectorAll('.plans [data-m]').forEach(el => el.textContent = el.dataset[b.dataset.b]); });
 const PLAN = {trip: 'Traveler', frequent: 'Frequent Flyer'};
-document.querySelectorAll('.buy').forEach(b => b.onclick = async () => { if (!ME.email) return openAuth(() => b.click());
+document.querySelectorAll('.buy').forEach(b => b.onclick = async () => { const info = {plan: b.dataset.plan, period: b.dataset.plan === 'single' ? 'once' : document.querySelector('#bill .on').dataset.b === 'y' ? 'year' : 'month', source: F ? 'paywall' : 'plans'};
+  if (!ME.email) { gtag('event', 'signin_required', info); return openAuth(() => b.click()); }
+  gtag('event', 'plan_tapped', info);
   const note = $('pnote'), period = document.querySelector('#bill .on').dataset.b === 'y' ? 'year' : 'month';
   if (F) try { sessionStorage.setItem('after', JSON.stringify({no: $('no').value, date: $('date').value, from: $('from').value, to: $('to').value})); } catch (e) {}   /* come back to this flight after paying */
   note.textContent = 'Opening secure checkout…'; b.disabled = true; gtag('event', 'checkout_started', {plan: b.dataset.plan, period});
