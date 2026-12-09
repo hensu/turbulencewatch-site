@@ -34,6 +34,14 @@
 .abtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
 .ab{font:inherit;font-weight:700;border-radius:12px;padding:11px 18px;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--accent);text-decoration:none}
 .ab.main{background:var(--accent);border-color:var(--accent);color:#fff}.ab.danger{color:#c62828}.ab:disabled{opacity:.6;cursor:default}
+.abill{display:inline-flex;background:var(--line);border-radius:12px;padding:4px;margin:6px 0 14px;max-width:100%}
+.abill button{font:inherit;font-weight:700;font-size:.92rem;border:0;background:transparent;color:var(--muted);padding:9px 16px;border-radius:9px;cursor:pointer}.abill button.on{background:var(--card);color:var(--ink)}
+.aprow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:14px 16px;margin:0 0 10px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.aprow i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}.aprow .pn{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}.aprow .pn b{font-weight:800}
+.aprow small{color:var(--muted);font-size:.85rem;font-weight:400}.aprow .pp{text-align:right;display:flex;flex-direction:column;white-space:nowrap}.aprow .pp b{font-size:1.1rem;font-weight:800}
+.aprow.on{background:#0D2B69;border-color:#0D2B69;color:#fff}.aprow.on small{color:#C5D5F2}.aprow.on i{border:6px solid #3DDC84;background:#06101F}.aprow.on .pp b{color:#3DDC84}
+#abuy{width:100%;margin-top:4px;padding:14px 18px}
+@media(max-width:480px){.abill{display:flex}.abill button{flex:1;padding:9px 4px;font-size:.8rem;white-space:nowrap}}
 .anote{color:var(--muted);font-size:.92rem;margin:12px 0 0}.afl{display:block;padding:9px 0;border-top:1px solid var(--line);text-decoration:none;font-weight:600}.afl:first-of-type{border-top:0}
 dialog{border:0;border-radius:20px;padding:24px;background:var(--card);color:var(--ink);width:min(420px,92vw)}dialog::backdrop{background:rgba(6,13,26,.55)}dialog h2{margin:0 0 10px}
 </style>
@@ -47,7 +55,14 @@ dialog{border:0;border-radius:20px;padding:24px;background:var(--card);color:var
   <div class="arow"><span>Plan</span><b id="aplan"></b></div>
   <div class="arow" id="arenewrow"><span>Renews</span><b id="arenew"></b></div>
   <div class="arow" id="acredrow"><span>Single flight forecasts left</span><b id="acred"></b></div>
-  <div class="abtns"><button class="ab main" id="amanage" type="button">Manage subscription</button><a class="ab" id="aplans" href="/#plans">See plans</a></div>
+  <div class="abtns"><button class="ab main" id="amanage" type="button">Manage subscription</button></div>
+  <div id="aplans">
+    <div class="abill" id="abill"><button data-b="month" type="button">Monthly</button><button class="on" data-b="year" type="button">Annual · save up to 44%</button></div>
+    <button class="aprow" type="button" data-plan="single"><i></i><span class="pn"><b>Single flight</b><small>One flight. No subscription.</small></span><span class="pp"><b>$4.99</b><small>one time</small></span></button>
+    <button class="aprow on" type="button" data-plan="trip"><i></i><span class="pn"><b>Traveler</b><small>3 flight forecasts a month</small></span><span class="pp"><b data-month="$5.99" data-year="$39.99">$39.99</b><small data-month="per month" data-year="per year">per year</small></span></button>
+    <button class="aprow" type="button" data-plan="frequent"><i></i><span class="pn"><b>Frequent Flyer</b><small>Unlimited forecasts, watch any flight</small></span><span class="pp"><b data-month="$9.99" data-year="$79.99">$79.99</b><small data-month="per month" data-year="per year">per year</small></span></button>
+    <button class="ab main" id="abuy" type="button">Continue with Traveler</button>
+  </div>
   <p class="anote" id="amnote">Manage subscription opens our payment provider's secure page, where you can cancel, switch plan, change your card and download receipts. If you cancel, the plan stays active until the end of the period you paid for.</p>
   <p class="anote" id="aerr" role="alert"></p>
 </section>
@@ -85,6 +100,15 @@ $('amanage').onclick = async () => { $('amanage').disabled = true; $('aerr').tex
   const {data} = await sb.functions.invoke('account', {body: {action: 'portal'}});
   if (data && data.url) { location.href = data.url; return; }
   $('amanage').disabled = false; $('aerr').textContent = 'That page could not be opened. Please try again, or email support@turbulencewatch.com.'; };
+const rows = [...document.querySelectorAll('.aprow')], bills = [...document.querySelectorAll('#abill button')];
+rows.forEach(r => r.onclick = () => { rows.forEach(o => o.classList.toggle('on', o === r)); $('abuy').textContent = 'Continue with ' + r.querySelector('.pn b').textContent; });
+bills.forEach(b => b.onclick = () => { bills.forEach(o => o.classList.toggle('on', o === b)); document.querySelectorAll('#aplans [data-month]').forEach(el => el.textContent = el.dataset[b.dataset.b]); });
+$('abuy').onclick = async () => { const plan = document.querySelector('.aprow.on').dataset.plan, period = document.querySelector('#abill .on').dataset.b;
+  $('abuy').disabled = true; $('aerr').textContent = 'Opening secure checkout…'; if (window.gtag) gtag('event', 'checkout_started', {plan, period, source: 'account'});
+  const {data, error} = await sb.functions.invoke('create-checkout', {body: {plan, period}});
+  if (data && data.url) { location.href = data.url; return; }
+  let code = ''; try { code = (await error.context.json()).code; } catch (e) {}
+  $('abuy').disabled = false; $('aerr').textContent = code === 'already_subscribed' ? 'You already have a plan on this account.' : 'Checkout could not be opened. Nothing was charged. Please try again.'; };
 $('adel').onclick = () => $('adlg').showModal(); $('adelno').onclick = () => $('adlg').close();
 $('adelgo').onclick = async () => { $('adelgo').disabled = true; $('adelerr').textContent = '';
   const {data} = await sb.functions.invoke('account', {body: {action: 'delete'}});
