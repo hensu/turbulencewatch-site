@@ -186,7 +186,22 @@ dialog::backdrop{background:rgba(6,13,26,.55);backdrop-filter:blur(4px)}
 #mine .fl button+button{padding:8px 11px 8px 4px;opacity:.6}
 #watch{margin-top:14px;background:var(--chip);color:var(--chipink);border:0;font-weight:700;padding:11px 18px;border-radius:999px}
 #watch.on{background:var(--smooth);color:#fff}
-.bill{margin-top:22px}
+.bill{margin-top:22px;display:inline-flex;background:var(--chip);border-radius:14px;padding:4px;max-width:100%}
+.bill button{border:0;background:transparent;color:var(--chipink);font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:11px;min-height:44px}.bill button.on{background:var(--card);color:var(--ink)}
+.tiles.plans{grid-template-columns:repeat(3,minmax(0,1fr));max-width:1080px;margin:0 auto;gap:14px}
+.prow{display:flex;align-items:center;gap:14px;text-align:left;padding:18px;border-radius:18px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:inherit;cursor:pointer}
+.prow i{flex:none;width:22px;height:22px;border-radius:50%;border:2px solid var(--muted);box-sizing:border-box}
+.prow .pn{flex:1;display:flex;flex-direction:column;gap:3px;min-width:0}.prow .pn b{font-size:1.06rem;font-weight:800}.prow small{color:var(--muted);font-size:.86rem;font-weight:400}
+.prow .pp{text-align:right;display:flex;flex-direction:column;gap:1px;white-space:nowrap}.prow .pp b{font-size:1.2rem;font-weight:800}.prow .pp small{font-size:.75rem;font-weight:600}
+.prow.on{background:#0D2B69;border-color:#0D2B69;color:#fff}.prow.on small{color:#C5D5F2}.prow.on i{border:7px solid #3DDC84;background:#06101F}.prow.on .pp b{color:#3DDC84}
+.plans .buy{grid-column:1/-1;justify-self:center;width:100%;max-width:420px;margin-top:10px;padding:16px 18px;font-size:1.05rem;border-radius:16px}
+@media(max-width:900px){.tiles.plans{grid-template-columns:1fr;max-width:520px}}
+@media(max-width:1000px){.bar{gap:6px 10px;padding:10px 14px}.brand{flex:1}
+  nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;padding:8px 10px;font-size:.9rem}}
+@media(max-width:760px){.brand{font-size:1.08rem}.bar>.pill{display:none}.ghost{padding:9px 8px}
+  #f>label,#f>.lab,#f>button,#f>details{flex:1 1 100%;min-width:0}#f input{width:100%;box-sizing:border-box;min-width:0}#f .nobox input{flex:1}input#num,input#from,input#to{width:100%}
+  .bill{display:flex}.bill button{flex:1;padding:11px 4px;font-size:.82rem;white-space:nowrap}.sec{scroll-margin-top:110px;padding-top:48px}
+  .fh-top{flex-wrap:wrap;gap:12px}.fh-top>div:not(.fh-ref){flex:1;min-width:0}.fh-ref{flex:0 0 100%;display:flex;align-items:center;gap:10px;margin:0;text-align:left}.fh-ref small{margin:0}}
 .price{font-size:2.6rem;font-weight:800;letter-spacing:-.03em;margin:10px 0 2px}.price small{font-size:1rem;font-weight:600;color:var(--muted);letter-spacing:0;margin-left:4px}
 .dark .price small{color:#C5D5F2}
 .buy{margin-top:20px;width:100%;background:var(--accent);color:var(--on);border:0;font-weight:700;padding:13px 18px;border-radius:14px}
@@ -379,18 +394,13 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   <div class="tile"><div class="chip" style="background:var(--none)"></div><b>No forecast yet</b><p>Too far ahead for an advisory. Check again closer to departure.</p></div>
 </div>
 
-<div class="sec" id="plans"><h2>Plans</h2><p>The maps are free. Track one flight for $4.99, or subscribe if you fly often.</p>
-  <div class="hours bill" id="bill"><button class="on" data-b="m" type="button">Monthly</button><button data-b="y" type="button">Annual</button></div></div>
+<div class="sec" id="plans"><h2 id="planh">Will your next flight be bumpy?</h2><p>See the turbulence on your route, and get updates if the flight is delayed or cancelled.</p>
+  <div class="bill" id="bill"><button class="on" data-b="m" type="button">Monthly</button><button data-b="y" type="button">Annual · save up to 44%</button></div></div>
 <div class="tiles plans">
-  <div class="tile"><div class="n">Single flight</div><div class="price">$4.99<small>one time</small></div><p>For one trip. No subscription.</p>
-    <ul><li>Forecast and tracking for one flight</li><li>Watch that flight: updates until landing</li><li>Gate and runway times, the inbound plane</li></ul>
-    <button class="buy" type="button" data-plan="single">Track one flight</button></div>
-  <div class="tile"><div class="n">Traveler</div><div class="price"><span data-m="$5.99" data-y="$39.99">$5.99</span><small data-m="/month" data-y="/year">/month</small></div><p>For a few trips a month.</p>
-    <ul><li>3 flight forecasts a month</li><li>Filed route and cruising altitude</li><li>Ride bar from gate to gate</li></ul>
-    <button class="buy" type="button" data-plan="trip">Choose Traveler</button></div>
-  <div class="tile dark"><div class="n">Frequent Flyer</div><div class="price"><span data-m="$9.99" data-y="$79.99">$9.99</span><small data-m="/month" data-y="/year">/month</small></div><p>For people who fly every week.</p>
-    <ul><li>Unlimited flight forecasts</li><li>Watch any flight: updates until landing</li><li>Everything in Traveler</li></ul>
-    <button class="buy" type="button" data-plan="frequent">Choose Frequent Flyer</button></div>
+  <button class="prow" type="button" data-plan="single" aria-pressed="false"><i></i><span class="pn"><b>Single flight</b><small>One flight. No subscription.</small></span><span class="pp"><b>$4.99</b><small>one time</small></span></button>
+  <button class="prow on" type="button" data-plan="trip" aria-pressed="true"><i></i><span class="pn"><b>Traveler</b><small>3 flight forecasts a month</small></span><span class="pp"><b data-m="$5.99" data-y="$39.99">$5.99</b><small data-m="per month" data-y="per year">per month</small></span></button>
+  <button class="prow" type="button" data-plan="frequent" aria-pressed="false"><i></i><span class="pn"><b>Frequent Flyer</b><small>Unlimited forecasts, watch any flight</small></span><span class="pp"><b data-m="$9.99" data-y="$79.99">$9.99</b><small data-m="per month" data-y="per year">per month</small></span></button>
+  <button class="buy" id="cont" type="button" data-plan="trip">Continue with Traveler</button>
 </div>
 <p class="pnote" id="pnote" role="status"></p>
 </main>
@@ -621,7 +631,13 @@ function drawFlight() {
 /* The server decides, flight by flight: Frequent Flyer sees every flight; Traveler opens 3 a month; a single-flight purchase opens one.
    Everyone else gets the flight status only (the server sends nothing more). */
 const isMember = () => !!(F && F.member);
-function drawLock() { const a = (F && F.access) || {}, u = $('unlock');
+/* The plans' one button buys the picked plan; the headline names the flight being looked at. */
+function syncPlan() { const b = $('cont'), on = document.querySelector('.prow.on'); if (!b || !on) return;
+  const mine = ME.plan === on.dataset.plan; b.dataset.plan = on.dataset.plan; b.disabled = mine;
+  b.textContent = mine ? 'Your plan' : 'Continue with ' + on.querySelector('.pn b').textContent; }
+function planHead() { const who = F && F.origin && F.destination && !F.member ? [F.name || F.airline, F.number].filter(Boolean).join(' ') || 'your flight' : '';
+  $('planh').textContent = who ? `Will ${who} from ${F.origin.iata_code || F.origin.icao_code} to ${F.destination.iata_code || F.destination.icao_code} be bumpy?` : 'Will your next flight be bumpy?'; }
+function drawLock() { planHead(); const a = (F && F.access) || {}, u = $('unlock');
   u.hidden = !a.offer; $('upgrade').hidden = !!a.offer;
   if (a.offer) u.textContent = a.offer === 'trip' ? `Use 1 of your ${a.left} forecasts left this month` : 'Use your single-flight purchase on this flight';
   $('lockh').textContent = a.plan === 'trip' && !a.offer ? 'You have used your 3 forecasts for this month' : 'The full forecast is part of the paid plans';
@@ -862,7 +878,7 @@ async function loadMe() { const {data: {session}} = await sb.auth.getSession();
 const fmtDay = d => new Date(d + 'T12:00').toLocaleDateString(undefined, {month: 'short', day: 'numeric'});
 function drawMe() {
   $('acct').textContent = ME.email ? 'Account' : 'Sign in'; $('acct').title = ME.email || '';
-  document.querySelectorAll('.buy[data-plan]').forEach(b => { const mine = ME.plan === b.dataset.plan; b.disabled = mine; if (!b.dataset.t) b.dataset.t = b.textContent; b.textContent = mine ? 'Your plan' : b.dataset.t; });
+  syncPlan();
   const fl = (ME.flights || []).filter(f => !flightOver(f)); $('mine').hidden = !fl.length; $('mine').innerHTML = fl.length ? 'My flights' : '';
   fl.forEach(f => { const s = document.createElement('span'); s.className = 'fl';
     const a = document.createElement('button'); a.type = 'button'; a.textContent = `${f.flight_no} · ${fmtDay(f.date)}`;
@@ -919,6 +935,7 @@ if ('IntersectionObserver' in window) { const seen = new Set(), io = new Interse
 document.querySelectorAll('#bill button').forEach(b => b.onclick = () => { document.querySelectorAll('#bill button').forEach(o => o.classList.toggle('on', o === b));
   document.querySelectorAll('.plans [data-m]').forEach(el => el.textContent = el.dataset[b.dataset.b]); });
 const PLAN = {trip: 'Traveler', frequent: 'Frequent Flyer'};
+document.querySelectorAll('.prow').forEach(r => r.onclick = () => { document.querySelectorAll('.prow').forEach(o => { o.classList.toggle('on', o === r); o.setAttribute('aria-pressed', o === r); }); syncPlan(); });
 document.querySelectorAll('.buy').forEach(b => b.onclick = async () => { const info = {plan: b.dataset.plan, period: b.dataset.plan === 'single' ? 'once' : document.querySelector('#bill .on').dataset.b === 'y' ? 'year' : 'month', source: F ? 'paywall' : 'plans'};
   if (!ME.email) { gtag('event', 'signin_required', info); return openAuth(() => b.click()); }
   gtag('event', 'plan_tapped', info);
