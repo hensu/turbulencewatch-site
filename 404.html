@@ -442,7 +442,10 @@ const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).
 const mk = id => { const m = L.map(id, Object.assign({zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false}, FULL ? {} : {scrollWheelZoom: false, dragging: false, zoomControl: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false})).setView([38.5, -96.5], 4.25);
   if (!FULL) m.getContainer().addEventListener('click', () => { location.href = '/map/' + {m1: 'us', m2: 'pilots', m3: 'world'}[id] + '/' + (location.search || (F ? '?flight=' + encodeURIComponent($('no').value) + '&date=' + $('date').value : '')); });
   m.createPane('base').style.zIndex = 300; return m; };
-const m1 = mk('m1'), m2 = mk('m2'), m3 = mk('m3').setView([25, 0], FULL ? 2.5 : 1.75);
+/* On a narrow screen the map zooms out until the whole area fits; a wide screen keeps the usual zoom. */
+const fitTo = (m, box, c, z) => { const f = m.getSize().x ? m.getBoundsZoom(box) : z; return m.setView(c, Math.min(z, isFinite(f) ? f : z)); };
+const USA = [[24.5, -125], [49.5, -66.5]];
+const m1 = fitTo(mk('m1'), USA, [38.5, -96.5], 4.25), m2 = fitTo(mk('m2'), USA, [38.5, -96.5], 4.25), m3 = fitTo(mk('m3'), [[-55, -168], [72, 178]], [25, 0], FULL ? 2.5 : 1.75);
 const m4 = L.map('m4', {zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false, scrollWheelZoom: false}).setView([45, -40], 2.5); m4.createPane('base').style.zIndex = 300; m4.createPane('rain').style.zIndex = 350;
 const g4 = L.layerGroup().addTo(m4);
 fetch('https://api.rainviewer.com/public/weather-maps.json').then(r => r.json()).then(j => { const f = j.radar.past[j.radar.past.length - 1]; L.tileLayer(j.host + f.path + '/256/{z}/{x}/{y}/2/1_1.png', {pane: 'rain', opacity: .55, maxNativeZoom: 7}).addTo(m4); }).catch(() => {});
