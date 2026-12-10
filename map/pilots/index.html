@@ -166,6 +166,7 @@ header{background:color-mix(in srgb,var(--nav) 94%,transparent);backdrop-filter:
 body:not([data-full]) .map{cursor:pointer}
 body:not([data-full]) .mapwrap:hover .open{background:var(--accent);color:var(--on)}
 .back,.fullonly{display:none}
+.maph1{margin:0 0 6px;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15;letter-spacing:-.02em}.mapsub{margin:0 0 16px;color:var(--muted);max-width:760px}
 body[data-full] .herowrap,body[data-full] .sec,body[data-full] .how,body[data-full] .tiles,body[data-full] .scale,body[data-full] footer,body[data-full] .open{display:none}
 body[data-full] .back{display:inline-block;margin:16px 0 12px;font-weight:700;color:var(--accent);text-decoration:none}
 body[data-full] .fullonly{display:block}
@@ -255,7 +256,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 <body>
 <header><div class="bar">
   <a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123A8C"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="url(#twg)" stroke="#fff" stroke-opacity=".28"/><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#fff" transform="translate(16.86 13.14) rotate(45) scale(.042)"/></svg>TurbulenceWatch</a>
-  <nav><a href="/#us">US map</a><a href="/#world">World map</a><a href="/#how">How it works</a><a href="/blog/">Guides</a><a href="/#plans">Plans</a></nav>
+  <nav><a href="/map/us/">US map</a><a href="/map/world/">World map</a><a href="/#how">How it works</a><a href="/blog/">Guides</a><a href="/#plans">Plans</a></nav>
   <button class="ghost" id="acct" type="button">Sign in</button>
   <a class="pill" href="/#top">Check my flight</a>
 </div></header>
@@ -274,7 +275,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 </form></dialog>
 <div class="herowrap" id="top">
 <div class="hero">
-    <h1>Turbulence forecast for your flight</h1>
+    <div class="h1">Turbulence forecast for your flight</div>
   <p class="lede">Enter a flight number to see where its route crosses forecast turbulence, what time you get there and how long it lasts.</p>
   <section class="card flight">
     <form id="f">
@@ -319,7 +320,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   <section class="card fcard" id="legscard" hidden><h3 id="legstitle">Past and upcoming flights</h3><div id="legs"></div></section>
 </div></div>
 <main>
-<a class="back" href="/#us">← All maps</a>
+<a class="back" href="/">← Home</a><h1 class="maph1">Pilot Turbulence Reports (PIREPs) Map, Live</h1><p class="mapsub">Live map of pilot turbulence reports from the last two hours across the United States: where aircraft are reporting smooth, moderate or severe turbulence, and at what altitude.</p>
 <div class="sec" id="how"><h2>How we work out your forecast</h2><p>Four things go into every flight forecast.</p></div>
 <div class="how">
   <div><svg class="il" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="96"/>
@@ -350,7 +351,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 <div class="maps">
   <section class="card" id="card-us">
     <h3>Advisory areas and radar</h3>
-    <div class="mapwrap"><div id="m1" class="map"></div><a class="open" href="/map/us">Open map</a></div>
+    <div class="mapwrap"><div id="m1" class="map"></div><a class="open" href="/map/us/">Open map</a></div>
     <div class="foot">
       <span class="hours" id="hours"></span>
       <span><i class="sw" style="background:var(--sev)"></i><b>Significant</b></span>
@@ -363,7 +364,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   </section>
   <section class="card" id="pilots" style="scroll-margin-top:70px">
     <h3>Pilot reports (PIREPs)</h3>
-    <div class="mapwrap"><div id="m2" class="map"></div><a class="open" href="/map/pilots">Open map</a></div>
+    <div class="mapwrap"><div id="m2" class="map"></div><a class="open" href="/map/pilots/">Open map</a></div>
     <div class="foot pf" id="pf" title="Click a rating to hide or show those reports">
       <span data-k="smooth" style="color:var(--smooth)"><b>∅</b> Smooth</span><span data-k="light" style="color:var(--light)"><b>⌃</b> Light</span>
       <span data-k="moderate" style="color:var(--mod)"><b>⌃</b> Moderate</span><span data-k="severe" style="color:var(--sev)"><b>⌃</b> Severe</span>
@@ -375,7 +376,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 <div class="sec" id="world"><h2>Worldwide turbulence forecast</h2><p>The World Area Forecast System grid that airlines plan with, at 14,000 to 45,000 ft and up to 48 hours ahead, with the jet stream and thunderstorm cloud as extra layers.</p></div>
 <section class="card" id="card-world">
   <h3 class="fullonly">Worldwide turbulence forecast</h3>
-  <div class="mapwrap"><div id="m3" class="map"></div><a class="open" href="/map/world">Open map</a></div>
+  <div class="mapwrap"><div id="m3" class="map"></div><a class="open" href="/map/world/">Open map</a></div>
   <div class="foot">
     <span class="hours" id="wkinds"></span>
     <span class="hours" id="wlevels"></span>
@@ -415,7 +416,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 <footer><div class="fin">
   <div class="fcols">
     <div class="fbrand"><a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123A8C"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="url(#twg)" stroke="#fff" stroke-opacity=".28"/><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#fff" transform="translate(16.86 13.14) rotate(45) scale(.042)"/></svg>TurbulenceWatch</a><p>Turbulence forecasts for the flight you are on.</p><a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a></div>
-    <div><b>Product</b><a href="/#top">Check my flight</a><a href="/#us">US turbulence map</a><a href="/#pilots">Pilot reports</a><a href="/#world">World map</a><a href="/#plans">Plans</a></div>
+    <div><b>Product</b><a href="/#top">Check my flight</a><a href="/map/us/">US turbulence map</a><a href="/map/pilots/">Pilot reports</a><a href="/map/world/">World map</a><a href="/#plans">Plans</a></div>
     <div><b>Learn</b><a href="/#how">How it works</a><a href="/#colours">What the colours mean</a><a href="/#offer">What a forecast includes</a><a href="/blog/">All articles</a></div>
     <div><b>Company</b><a href="/blog/">Blog</a><a href="/support/">Contact and support</a></div>
     <div><b>Legal</b><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/privacy/#cookies">Cookies</a></div>
@@ -439,7 +440,7 @@ const $ = id => document.getElementById(id);
   $('credit').innerHTML = `Photo: ${C[0]}, <a href="https://commons.wikimedia.org/wiki/File:${C[2]}">${C[1]}</a>`; }
 const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const mk = id => { const m = L.map(id, Object.assign({zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false}, FULL ? {} : {scrollWheelZoom: false, dragging: false, zoomControl: false, doubleClickZoom: false, touchZoom: false, boxZoom: false, keyboard: false})).setView([38.5, -96.5], 4.25);
-  if (!FULL) m.getContainer().addEventListener('click', () => { location.href = '/map/' + {m1: 'us', m2: 'pilots', m3: 'world'}[id] + (location.search || (F ? '?flight=' + encodeURIComponent($('no').value) + '&date=' + $('date').value : '')); });
+  if (!FULL) m.getContainer().addEventListener('click', () => { location.href = '/map/' + {m1: 'us', m2: 'pilots', m3: 'world'}[id] + '/' + (location.search || (F ? '?flight=' + encodeURIComponent($('no').value) + '&date=' + $('date').value : '')); });
   m.createPane('base').style.zIndex = 300; return m; };
 const m1 = mk('m1'), m2 = mk('m2'), m3 = mk('m3').setView([25, 0], FULL ? 2.5 : 1.75);
 const m4 = L.map('m4', {zoomSnap: .25, maxZoom: 8, attributionControl: false, fadeAnimation: false, scrollWheelZoom: false}).setView([45, -40], 2.5); m4.createPane('base').style.zIndex = 300; m4.createPane('rain').style.zIndex = 350;
