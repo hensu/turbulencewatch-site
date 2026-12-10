@@ -10,7 +10,7 @@ header .wrap{max-width:1100px;display:flex;align-items:center;justify-content:sp
 header nav{display:flex;align-items:center;gap:20px}
 header nav a{color:#C5D5F2;text-decoration:none;font-size:.95rem;font-weight:600}
 header nav a:hover{color:#fff}
-header nav a.cta{background:#fff;color:#0D2B69;padding:8px 16px;border-radius:999px}
+header nav a.cta{background:#fff;color:#0D2B69;padding:8px 16px;border-radius:999px;white-space:nowrap}
 @media(max-width:640px){header nav a:not(.cta){display:none}}
 .post{padding-top:36px;padding-bottom:56px}
 .crumbs{margin:0 0 10px;font-size:.9rem}.crumbs a{color:var(--accent);text-decoration:none;font-weight:600}
