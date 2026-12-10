@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="apple-itunes-app" content="app-id=6843742682">
 <title>Pilot Turbulence Reports (PIREPs) Map, Live | TurbulenceWatch</title>
 <meta name="description" content="Live map of pilot turbulence reports from the last two hours across the United States: where aircraft are reporting smooth, moderate or severe turbulence, and at what altitude.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7JZYDWMX1N"></script>
@@ -181,6 +182,7 @@ dialog::backdrop{background:rgba(6,13,26,.55);backdrop-filter:blur(4px)}
 .aerr{margin:0;color:var(--sev);font-weight:600;font-size:.9rem;min-height:1.2em}
 #af .x{position:absolute;right:14px;top:12px;background:transparent;color:var(--muted);border:0;font-size:1.6rem;min-height:0;padding:4px 10px}
 #mine{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);font-weight:600}
+.getapp{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:18px 0 0;font-weight:600;font-size:.95rem}.appstore{display:inline-flex}.appstore img{display:block;height:50px;width:auto}footer .appstore{margin-top:12px}
 #mine .bell{display:inline-flex;padding:7px;border-radius:999px;background:var(--chip);color:var(--chipink)}
 #mine .fl{display:inline-flex;align-items:center;background:var(--chip);color:var(--chipink);border-radius:999px;font-weight:700}
 #mine .fl button{background:transparent;border:0;color:inherit;font-weight:700;padding:8px 4px 8px 13px}
@@ -288,6 +290,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <div id="ts" hidden></div>
     <div id="found" hidden></div>
   </section>
+  <p class="getapp"><a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a><span>Now on iPhone: flight alerts, offline forecasts and calm music.</span></p>
 </div>
 </div>
 <div id="flightpage" hidden><div class="fp">
@@ -386,7 +389,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M3 12 L21 12 M3 8 L3 16 M21 8 L21 16"/></svg></div><h3>A ride bar, gate to gate</h3><p>One bar for the whole flight. Green is smooth; orange and red mark the stretches where turbulence is forecast.</p></div>
   <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7 L12 12 L15.5 14"/></svg></div><h3>Times for each stretch</h3><p>Each stretch of the flight shows when you reach it and how long it lasts, so you know when to expect the seatbelt sign.</p></div>
   <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 12 A8 8 0 0 1 18 7 M20 4 L20 8 L16 8 M20 12 A8 8 0 0 1 6 17 M4 20 L4 16 L8 16"/></svg></div><h3>Updates until landing</h3><p>Weather moves and routes change. The forecast refreshes on its own, and once you are airborne it follows the plane's live position.</p></div>
-  <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 10 A6 6 0 0 1 18 10 L18 15 L20 17 L4 17 L6 15 Z M10 20 L14 20"/></svg></div><h3>Alerts<span class="tag">Coming with the app</span></h3><p>A notification when the turbulence forecast for your flight changes, when the flight is delayed, or when the gate changes.</p></div>
+  <div class="tile"><div class="ico"><svg viewBox="0 0 24 24"><path d="M6 10 A6 6 0 0 1 18 10 L18 15 L20 17 L4 17 L6 15 Z M10 20 L14 20"/></svg></div><h3>Alerts<span class="tag">In the iPhone app</span></h3><p>A notification when the turbulence forecast for your flight changes, when the flight is delayed, or when the gate changes.</p></div>
 </div>
 
 <div class="sec" id="colours"><h2>What the colours mean</h2></div>
@@ -409,7 +412,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 </main>
 <footer><div class="fin">
   <div class="fcols">
-    <div class="fbrand"><a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123A8C"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="url(#twg)" stroke="#fff" stroke-opacity=".28"/><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#fff" transform="translate(16.86 13.14) rotate(45) scale(.042)"/></svg>TurbulenceWatch</a><p>Turbulence forecasts for the flight you are on.</p></div>
+    <div class="fbrand"><a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123A8C"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="url(#twg)" stroke="#fff" stroke-opacity=".28"/><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#fff" transform="translate(16.86 13.14) rotate(45) scale(.042)"/></svg>TurbulenceWatch</a><p>Turbulence forecasts for the flight you are on.</p><a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a></div>
     <div><b>Product</b><a href="/#top">Check my flight</a><a href="/#us">US turbulence map</a><a href="/#pilots">Pilot reports</a><a href="/#world">World map</a><a href="/#plans">Plans</a></div>
     <div><b>Learn</b><a href="/#how">How it works</a><a href="/#colours">What the colours mean</a><a href="/#offer">What a forecast includes</a><a href="/blog/">All articles</a></div>
     <div><b>Company</b><a href="/blog/">Blog</a><a href="/support/">Contact and support</a></div>
