@@ -166,6 +166,7 @@ header{background:color-mix(in srgb,var(--nav) 94%,transparent);backdrop-filter:
 body:not([data-full]) .map{cursor:pointer}
 body:not([data-full]) .mapwrap:hover .open{background:var(--accent);color:var(--on)}
 .back,.fullonly{display:none}
+@media(max-width:640px){body:not([data-full]) :is(#m1,#m2,#m3).map{height:70vw}}
 .maph1{margin:0 0 6px;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15;letter-spacing:-.02em}.mapsub{margin:0 0 16px;color:var(--muted);max-width:760px}
 body[data-full] .herowrap,body[data-full] .sec,body[data-full] .how,body[data-full] .tiles,body[data-full] .scale,body[data-full] footer,body[data-full] .open{display:none}
 body[data-full] .back{display:inline-block;margin:16px 0 12px;font-weight:700;color:var(--accent);text-decoration:none}
