@@ -17,8 +17,7 @@ fetch(API+'/api/route?from='+box.dataset.from+'&to='+box.dataset.to).then(functi
   var go='/?from='+box.dataset.from+'&to='+box.dataset.to+'#top';
   box.innerHTML=d.rides.slice(0,1).map(function(r){
     return '<div class="ride"><div class="top"><div>'+when(r)+'</div><span>'+words(r)+'</span></div><div class="strip" role="img" aria-label="'+words(r)+'">'+
-      r.levels.map(function(l){return '<i style="background:'+COL[l]+'"></i>';}).join('')+'</div><div class="ends"><span>'+box.dataset.from+'</span><span>'+box.dataset.to+'</span></div></div>';}).join('')+[6,12,24].map(function(h){
-    return '<a class="ride locked" href="'+go+'"><div class="top"><div>Leaving in '+h+' hours</div><span>Check your flight to see this</span></div><div class="strip"></div></a>';}).join('')+
-    '<p class="fnote">Flying later? <a href="'+go+'">Check your flight</a> to see the forecast for your own departure time, along the route your airline filed.</p>';
+      r.levels.map(function(l){return '<i style="background:'+COL[l]+'"></i>';}).join('')+'</div><div class="ends"><span>'+box.dataset.from+'</span><span>'+box.dataset.to+'</span></div></div>';}).join('')+
+    '<div class="later"><div><strong>Flying later today or tomorrow?</strong><p>Enter your flight number to see the forecast for your departure time, along the route your airline filed.</p></div><a class="btn" href="'+go+'">Get my flight&#39;s forecast</a></div>';
 }).catch(function(){box.innerHTML='<p class="fnote">The forecast could not be loaded. Check your connection and reload the page.</p>';});
 })();
