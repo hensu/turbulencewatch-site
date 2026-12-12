@@ -1,4 +1,4 @@
-/* TurbulenceWatch offline support: network first, and when there is no network, the last copy
+/* Turbulence Tracker offline support: network first, and when there is no network, the last copy
    of the page, map data, radar tiles and any flight already looked up. Sign-in calls are never cached. */
 const CACHE = 'tw-v2';
 self.addEventListener('install', e => self.skipWaiting());
