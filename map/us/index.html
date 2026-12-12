@@ -191,7 +191,7 @@ dialog::backdrop{background:rgba(6,13,26,.55);backdrop-filter:blur(4px)}
 #mine .fl{display:inline-flex;align-items:center;background:var(--chip);color:var(--chipink);border-radius:999px;font-weight:700}
 #mine .fl button{background:transparent;border:0;color:inherit;font-weight:700;padding:8px 4px 8px 13px}
 #mine .fl button+button{padding:8px 11px 8px 4px;opacity:.6}
-#watch{margin-top:14px;background:var(--chip);color:var(--chipink);border:0;font-weight:700;padding:11px 18px;border-radius:999px}
+#watch,#share{margin-top:14px;margin-right:8px;background:var(--chip);color:var(--chipink);border:0;font-weight:700;padding:11px 18px;border-radius:999px}
 #watch.on{background:var(--smooth);color:#fff}
 .bill{margin-top:22px;display:inline-flex;background:var(--chip);border-radius:14px;padding:4px;max-width:100%}
 .bill button{border:0;background:transparent;color:var(--chipink);font-weight:700;font-size:.95rem;padding:11px 20px;border-radius:11px;min-height:44px}.bill button.on{background:var(--card);color:var(--ink)}
@@ -312,7 +312,9 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
         <button class="buy2" id="unlock" type="button" hidden></button><a class="buy2" id="upgrade" href="#plans">Upgrade</a></div>
       <p id="sub"></p>
       <button id="watch" type="button" hidden>Watch this flight</button>
-      <p id="watchnote" hidden><small>Watching flights is part of Frequent Flyer and Single flight. <a href="#plans">Upgrade</a></small></p>
+      <button id="share" type="button" hidden>Share this flight</button>
+      <p id="follownote" hidden><small>Shared with you: this flight is free to follow here. <a href="https://apps.apple.com/app/id6843742682">Get the iPhone app</a> for a notification when it lands.</small></p>
+      <p id="watchnote" hidden><small><span id="watchwhy">Watching flights is part of Frequent Flyer and Single flight.</span> <a href="#plans">Upgrade</a></small></p>
     </section>
     <section class="card fcard" id="morecard"><div id="more" hidden></div></section>
   </div>
@@ -764,9 +766,12 @@ function drawMore() {
 }
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
 let asked = 0, AUTO = false;   /* AUTO: the link had no date, so the server picks the flight in the air now, else the nearest one */
+/* The signature from a link someone sent, while the page still shows that flight and day. */
+let FOLLOW = null;
+const followArg = () => FOLLOW && FOLLOW.no === $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, '') && FOLLOW.date === $('date').value && !AUTO ? '&follow=' + FOLLOW.sig : '';
 async function loadFlight(fit, unlock) {
   let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}   /* members get the full data; the server checks the account */
-  const mine = ++asked, r0 = await lookup(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : ''), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {});
+  const mine = ++asked, r0 = await lookup(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : '') + followArg(), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {});
   if (mine !== asked) return;   // a newer search has started
   const r = r0; $('hint').textContent = ''; if (r.ident) $('no').value = r.ident; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; const kind = $('from').value ? 'route' : 'number'; if (r.error) { gtag('event', 'flight_searched', {result: 'not found', kind}); $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
@@ -785,14 +790,14 @@ async function loadFlight(fit, unlock) {
     if (off > 350 && !r.scheduled) { clearInterval(F.timer); F = null; gRoute.forEach(g => g.clearLayers()); $('bar').hidden = $('ticks').hidden = true; $('more').hidden = true; $('segs').innerHTML = ''; $('sub').textContent = ''; $('notes').innerHTML = ''; $('flightpage').hidden = true;
       $('hint').textContent = `${r.callsign} is in the air, but not on the ${r.origin.iata_code} to ${r.destination.iata_code} route ${r.manual ? 'you entered' : 'in the free route database'}. Enter the From and To airports for today's flight.`; return; }
   }
-  { const a = r.access || {}; gtag('event', 'flight_searched', {result: r.member ? 'full' : 'locked', kind});
+  { const a = r.access || {}; gtag('event', 'flight_searched', {result: a.free ? 'free' : r.member ? 'full' : 'locked', kind});
     if (unlock && r.member) gtag('event', 'flight_unlocked', {kind: a.plan === 'trip' ? 'trip' : 'single'});
     if (!r.member) gtag('event', 'locked_shown', {plan: a.plan || 'free', kind: a.offer || (a.plan === 'trip' ? 'limit reached' : 'none')}); }
   { const mine = (ME.flights || []).find(f => f.flight_no === $('no').value.replace(/\s+/g, '').toUpperCase() && f.date === $('date').value);   // keep the arrival current (delays)
     if (mine && r.arr && Math.abs(r.arr * 1000 - (Date.parse(mine.arrives) || 0)) > 3e5) { mine.arrives = new Date(r.arr * 1000).toISOString(); sb.from('flights').update({arrives: mine.arrives}).eq('id', mine.id).then(() => {}); } }
   $('flightpage').hidden = false; drawFlight(); syncWatch();
   if (fit && !FULL) { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = '/flight/' + no + (wasAuto || $('date').value === day(0) ? '' : '/' + $('date').value);
-    if (location.pathname !== url) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | Turbulence Tracker`.trim(); }
+    if (location.pathname !== url && !followArg()) history.pushState(null, '', url); document.title = `${F.name || F.airline || ''} ${F.number || no} flight status and turbulence | Turbulence Tracker`.trim(); }
   if (fit) { document.body.dataset.flight = 1; scrollTo({top: 0, behavior: 'instant'}); const b = L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude]].map(X)).pad(.25); m1.fitBounds(b); m2.fitBounds(b); m4.invalidateSize(); m4.fitBounds(L.latLngBounds([[r.origin.latitude, r.origin.longitude], [r.destination.latitude, r.destination.longitude], ...(r.path || []), ...(r.track || []).map(p => [p[0], p[1]])].map(X)).pad(.12)); }
 }
 /* ---------- look-ahead: airlines and airports ---------- */
@@ -848,9 +853,11 @@ function human() {
     const end = id => { try { if (id != null) turnstile.remove(id); } catch (e) {} $('ts').hidden = true; done(PASS && PASS.exp > Date.now() ? PASS.v : ''); };
     const go = () => { if (!window.turnstile) return ++tries > 60 ? end() : setTimeout(go, 250);
       $('ts').hidden = false; const id = turnstile.render('#ts', {sitekey: TS_KEY, appearance: 'interaction-only', 'error-callback': () => end(id),
-        callback: async tok => { try { const r = await (await fetch(API + '/api/pass?token=' + encodeURIComponent(tok))).json();
+        callback: async tok => { try { const r = await (await fetch(API + '/api/pass?token=' + encodeURIComponent(tok) + '&dev=' + deviceId())).json();
           if (r.pass) { PASS = {v: r.pass, exp: Date.now() + r.ttl * 1000}; try { sessionStorage.setItem('pass', JSON.stringify(PASS)); } catch (e) {} } } catch (e) {} end(id); }}); };
     go(); }); }
+/* This browser's own id: the first forecast is free once per device. */
+function deviceId() { try { let d = localStorage.getItem('dev'); if (!d) { d = [...crypto.getRandomValues(new Uint8Array(12))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('dev', d); } return d; } catch (e) { return ''; } }
 /* A paid lookup: sent with the pass; when the server says the pass is no longer good, the check runs once more. */
 async function lookup(url, opts) {
   for (let i = 0; i < 2; i++) { const p = await human(), r = await (await fetch(url + (p ? '&pass=' + encodeURIComponent(p) : ''), opts || {})).json();
@@ -901,11 +908,18 @@ function drawMe() {
     s.append(a, x); $('mine').append(s); });
   syncWatch();
 }
-function syncWatch() { $('watch').hidden = $('watchnote').hidden = true; if (!F) return;
+function syncWatch() { $('watch').hidden = $('watchnote').hidden = $('share').hidden = $('follownote').hidden = true; if (!F) return;
   const no = $('no').value.replace(/\s+/g, '').toUpperCase(), on = (ME.flights || []).some(f => f.flight_no === no && f.date === $('date').value);
   const can = !!(F.access && F.access.watch);   /* watching: Frequent Flyer, or a flight opened with a single-flight purchase */
-  $('watch').hidden = !(can || on); $('watchnote').hidden = !F.member || can || on;
+  $('watch').hidden = !(can || on); $('watchnote').hidden = !F.member || can || on || !!(F.access && F.access.follow);
+  $('share').hidden = !F.member || !F.callsign; $('share').textContent = 'Share this flight'; $('follownote').hidden = !(F.access && F.access.follow);
+  $('watchwhy').textContent = F.access && F.access.free ? 'This forecast is free. Alerts for this flight, and your next flights, are part of the plans.' : 'Watching flights is part of Frequent Flyer and Single flight.';
   $('watch').classList.toggle('on', on); $('watch').textContent = on ? 'Watching this flight ✓' : 'Watch this flight'; }
+/* Share this flight. A watcher's link ("Follow my flight") opens the flight in full for whoever gets it. */
+$('share').onclick = async () => { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = location.origin + '/flight/' + no + '/' + $('date').value + (F.follow ? '?follow=' + F.follow : '');
+  const who = [F.name || F.airline, F.number].filter(Boolean).join(' ') || no; gtag('event', 'flight_shared');
+  try { if (navigator.share) await navigator.share({title: 'Follow ' + who, text: `${who} from ${F.origin.iata_code} to ${F.destination.iata_code}: the route, the turbulence forecast, delays and landing.`, url});
+    else { await navigator.clipboard.writeText(url); $('share').textContent = 'Link copied ✓'; } } catch (e) {} };
 function authMode(up) { signup = up; $('at').textContent = up ? 'Create your account' : 'Sign in'; $('ago').textContent = up ? 'Create account' : 'Sign in';
   $('aq').textContent = up ? 'Already have an account?' : 'New here?'; $('asw').textContent = up ? 'Sign in' : 'Create an account';
   $('ap').autocomplete = up ? 'new-password' : 'current-password'; $('aerr').textContent = ''; }
@@ -967,7 +981,7 @@ const paidNow = new URLSearchParams(location.search).get('paid');
 /* A link like /?flight=UA123&from=SFO&to=JFK opens straight on that flight. */
 const qs = new URLSearchParams(location.search);
 ['from', 'to', 'date', 'time'].forEach(k => { if (qs.get(k)) $(k).value = qs.get(k); });
-const deep = () => { const m = location.pathname.match(/^\/flight\/([A-Za-z0-9]{3,8})(?:\/(\d{4}-\d\d-\d\d))?\/?$/); if (m) { $('date').value = m[2] || day(0); AUTO = !m[2]; } return m ? m[1].toUpperCase() : qs.get('flight'); };
+const deep = () => { const m = location.pathname.match(/^\/flight\/([A-Za-z0-9]{3,8})(?:\/(\d{4}-\d\d-\d\d))?\/?$/); if (m) { $('date').value = m[2] || day(0); AUTO = !m[2]; if (m[2] && /^[0-9a-f]{24}$/.test(qs.get('follow') || '')) FOLLOW = {no: m[1].toUpperCase(), date: m[2], sig: qs.get('follow')}; } return m ? m[1].toUpperCase() : qs.get('flight'); };
 let AFTER = null; try { if (paidNow) AFTER = JSON.parse(sessionStorage.getItem('after') || 'null'); sessionStorage.removeItem('after'); } catch (e) {}
 loadWeather().then(async () => { const no = deep();
   if (AFTER && AFTER.no) { ['no', 'date', 'from', 'to'].forEach(k => $(k).value = AFTER[k] || ''); await loadMe(); if (F) clearInterval(F.timer); F = null; await loadFlight(true, true); return; }   /* just paid from a flight: open it with the purchase */
