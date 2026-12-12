@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Your account | Turbulence Tracker</title>
 <meta name="description" content="Your Turbulence Tracker plan, saved flights and account settings.">
-<link rel="canonical" href="https://turbulencewatch.com/account/">
+<link rel="canonical" href="https://turbulencetracker.com/account/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Turbulence Tracker">
 <meta property="og:title" content="Your account | Turbulence Tracker">
 <meta property="og:description" content="Your Turbulence Tracker plan, saved flights and account settings.">
-<meta property="og:url" content="https://turbulencewatch.com/account/">
-<meta property="og:image" content="https://turbulencewatch.com/assets/icon.png">
+<meta property="og:url" content="https://turbulencetracker.com/account/">
+<meta property="og:image" content="https://turbulencetracker.com/assets/icon.png">
 <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
@@ -114,7 +114,7 @@ $('aout').onclick = async () => { await sb.auth.signOut(); location.href = '/'; 
 $('amanage').onclick = async () => { $('amanage').disabled = true; $('aerr').textContent = '';
   const {data} = await sb.functions.invoke('account', {body: {action: 'portal'}});
   if (data && data.url) { location.href = data.url; return; }
-  $('amanage').disabled = false; $('aerr').textContent = 'That page could not be opened. Please try again, or email support@turbulencewatch.com.'; };
+  $('amanage').disabled = false; $('aerr').textContent = 'That page could not be opened. Please try again, or email support@turbulencetracker.com.'; };
 const rows = [...document.querySelectorAll('.aprow')], bills = [...document.querySelectorAll('#abill button')];
 rows.forEach(r => r.onclick = () => { rows.forEach(o => o.classList.toggle('on', o === r)); $('abuy').textContent = 'Continue with ' + r.querySelector('.pn b').textContent; });
 bills.forEach(b => b.onclick = () => { bills.forEach(o => o.classList.toggle('on', o === b)); document.querySelectorAll('#aplans [data-month]').forEach(el => el.textContent = el.dataset[b.dataset.b]); });
@@ -128,7 +128,7 @@ $('adel').onclick = () => $('adlg').showModal(); $('adelno').onclick = () => $('
 $('adelgo').onclick = async () => { $('adelgo').disabled = true; $('adelerr').textContent = '';
   const {data} = await sb.functions.invoke('account', {body: {action: 'delete'}});
   if (data && data.deleted) { await sb.auth.signOut(); location.href = '/'; return; }
-  $('adelgo').disabled = false; $('adelerr').textContent = 'Your account could not be deleted and nothing was changed. Please try again, or email support@turbulencewatch.com.'; };
+  $('adelgo').disabled = false; $('adelerr').textContent = 'Your account could not be deleted and nothing was changed. Please try again, or email support@turbulencetracker.com.'; };
 </script>
 </main>
 <footer><div class="wrap">

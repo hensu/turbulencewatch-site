@@ -8,17 +8,17 @@
 <meta name="description" content="Live turbulence map of the United States: current turbulence advisory areas and storm warnings over rain radar, updated through the day. Free, with zoom.">
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-7JZYDWMX1N"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','G-7JZYDWMX1N');</script>
-<link rel="canonical" href="https://turbulencewatch.com/map/us/">
+<link rel="canonical" href="https://turbulencetracker.com/map/us/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Turbulence Tracker">
 <meta property="og:title" content="Turbulence Map USA: Live Turbulence Radar and Forecast | Turbulence Tracker">
 <meta property="og:description" content="Live turbulence map of the United States: current turbulence advisory areas and storm warnings over rain radar, updated through the day. Free, with zoom.">
-<meta property="og:url" content="https://turbulencewatch.com/map/us/">
-<meta property="og:image" content="https://turbulencewatch.com/assets/icon.png">
+<meta property="og:url" content="https://turbulencetracker.com/map/us/">
+<meta property="og:image" content="https://turbulencetracker.com/assets/icon.png">
 <link rel="icon" href="/assets/favicon-96.png" sizes="96x96" type="image/png">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/favicon-32.png" sizes="32x32" type="image/png">
-<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://turbulencewatch.com/#site","name":"Turbulence Tracker","alternateName":["TurbulenceWatch","Turbulence Watch"],"url":"https://turbulencewatch.com/"},{"@type":"Organization","@id":"https://turbulencewatch.com/#org","name":"Turbulence Tracker","alternateName":["TurbulenceWatch","Turbulence Watch"],"url":"https://turbulencewatch.com/","logo":"https://turbulencewatch.com/assets/icon.png","sameAs":["https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"]},{"@type":"MobileApplication","name":"Turbulence Tracker & Forecast","operatingSystem":"iOS","applicationCategory":"TravelApplication","url":"https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"WebSite","@id":"https://turbulencetracker.com/#site","name":"Turbulence Tracker","alternateName":["TurbulenceWatch","Turbulence Watch"],"url":"https://turbulencetracker.com/"},{"@type":"Organization","@id":"https://turbulencetracker.com/#org","name":"Turbulence Tracker","alternateName":["TurbulenceWatch","Turbulence Watch"],"url":"https://turbulencetracker.com/","logo":"https://turbulencetracker.com/assets/icon.png","sameAs":["https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"]},{"@type":"MobileApplication","name":"Turbulence Tracker & Forecast","operatingSystem":"iOS","applicationCategory":"TravelApplication","url":"https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"}}]}</script>
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -911,7 +911,7 @@ function authMode(up) { signup = up; $('at').textContent = up ? 'Create your acc
   $('ap').autocomplete = up ? 'new-password' : 'current-password'; $('aerr').textContent = ''; }
 let afterAuth = null;
 const openAuth = then => { afterAuth = then || null; authMode(false); $('auth').showModal(); gsi(); };
-/* Google's own button, loaded only when the sign-in box opens. It runs on our address, so Google's screen says turbulencewatch.com. */
+/* Google's own button, loaded only when the sign-in box opens. It runs on our address, so Google's screen says turbulencetracker.com. */
 function gsi() { const draw = () => { google.accounts.id.initialize({client_id: '787667028386-kfshk08u43ocd9m1taecar2msjnabdt8.apps.googleusercontent.com', callback: async r => {
       const {error} = await sb.auth.signInWithIdToken({provider: 'google', token: r.credential}); if (!error) gtag('event', 'login', {method: 'google'});
       if (error) { $('aerr').textContent = error.message; return; }
