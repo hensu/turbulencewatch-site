@@ -506,6 +506,8 @@ const PIREP = [[/EXTRM/, '--ext', '⌃', 'extreme'], [/SEV/, '--sev', '⌃', 'se
 const utc = t => new Date(t * 1000).toISOString().slice(11, 16) + 'z';
 const utcDate = t => new Date(t * 1000).toISOString().slice(0, 10);
 const local = t => new Date(t * 1000).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'});
+/* The time on the clock at an airport. */
+const apTime = (t, tz) => { try { return new Date(t * 1000).toLocaleTimeString('en-US', {hour: 'numeric', minute: '2-digit', timeZone: tz || undefined}); } catch (e) { return local(t); } };
 
 /* ---------- maps ---------- */
 function snapshots() { return [...new Set(W.areas.map(a => a.valid))].sort().map(v => Date.parse(v) / 1000); }
@@ -605,7 +607,7 @@ function drawFlight() {
   $('bar').hidden = $('ticks').hidden = !member; $('segs').hidden = $('notes').hidden = $('morecard').hidden = !member; $('lock').hidden = member || landed; document.querySelector('.fgrid').classList.toggle('one', !member);
   drawLock(); drawHead(); drawFMap(runs, member, landed, here); drawFacts(); drawTrack(member);
   $('bar').innerHTML = runs.map(r => `<div title="${LV[r.lv][1]}" style="flex:${r.items.length};background:${css(LV[r.lv][0])}"></div>`).join('');
-  $('ticks').innerHTML = `<span>${F.origin.iata_code} ${local(S[0].t)}</span><span>${F.destination.iata_code} about ${local(arr)}</span>`;
+  $('ticks').innerHTML = `<span>${F.origin.iata_code} ${apTime(S[0].t, F.origin.tz)}</span><span>${F.destination.iata_code} about ${apTime(arr, F.destination.tz)}</span>`;
   const ahead = runs.filter(r => r.lv !== 'flown');
   const bumpy = ahead.filter(r => r.lv === 'mod' || r.lv === 'sev');
   const mins = r => Math.max(5, Math.round((r.items[r.items.length - 1].t - r.items[0].t) / 300) * 5);
@@ -636,7 +638,7 @@ function drawFlight() {
       : 'The route was changed since you first checked. Airlines re-plan routes for weather, winds and traffic; this forecast follows the new one.');
   }
   $('notes').innerHTML = notes.map(n => `<p>${n}</p>`).join('');
-  $('segs').innerHTML = landed ? '' : ahead.map(r => `<li><i class="dot" style="background:${css(LV[r.lv][0])}"></i>${local(r.items[0].t)} to ${local(r.items[r.items.length - 1].t)}: ${LV[r.lv][1]}` +
+  $('segs').innerHTML = landed ? '' : ahead.map(r => `<li><i class="dot" style="background:${css(LV[r.lv][0])}"></i>${apTime(r.items[0].t, F.origin.tz)} to ${apTime(r.items[r.items.length - 1].t, F.origin.tz)}: ${LV[r.lv][1]}` +
     (r.lv === 'mod' || r.lv === 'sev' ? `, around ${Math.round(r.items[0].fl * 100).toLocaleString()} ft` : '') +
     (r.lv === 'none' ? ' (below 14,000 ft or more than 48 hours ahead)' : '') + '</li>').join('');
   drawMore();
@@ -668,7 +670,7 @@ function drawHead() {
   const span = s => { const m = Math.max(0, Math.round(s / 60)); return m >= 1440 ? `${Math.floor(m / 1440)}d ${Math.floor(m % 1440 / 60)}h` : m >= 60 ? `${Math.floor(m / 60)}h ${m % 60}m` : m + 'm'; };
   const words = s => { const m = Math.max(0, Math.round(s / 60)), h = Math.floor(m / 60); return m >= 2880 ? Math.round(m / 1440) + ' days' : (h ? h + (h > 1 ? ' hours ' : ' hour ') : '') + (m % 60) + ' minutes'; };
   const at = (t, tz, opt) => { try { return new Date(t * 1000).toLocaleString('en-US', {...opt, timeZone: tz || undefined}); } catch (e) { return new Date(t * 1000).toLocaleString('en-US', opt); } };
-  const clock = (t, tz) => at(t, tz, {hour: 'numeric', minute: '2-digit', timeZoneName: 'short'});
+  const clock = (t, tz) => at(t, tz, {hour: 'numeric', minute: '2-digit'}) + (tz ? ' local' : '');
   const dayOf = (t, tz) => at(t, tz, {weekday: 'long', day: 'numeric', month: 'short', year: 'numeric'});
   const diff = t => { if (!t || !t.sched || !(t.actual || t.est)) return ''; const m = Math.round(((t.actual || t.est || t.sched) - t.sched) / 60);
     return Math.abs(m) < 1 ? '<small>on time</small>' : `<small class="${m >= 15 ? 'late' : ''}">${Math.abs(m)} minute${Math.abs(m) > 1 ? 's' : ''} ${m < 0 ? 'early' : 'late'}</small>`; };
@@ -753,15 +755,15 @@ function drawTrack(member) {
 function drawMore() {
   const el = $('more'), T = F && F.member && F.times; el.hidden = !T || !T.off; if (el.hidden) return;
   const late = m => m < 5 ? 'on time' : Math.round(m) + ' min late';
-  const row = (name, t, gate) => { const best = t.actual || t.est || t.sched, d = best - (t.sched || best);
+  const row = (name, t, gate, tz) => { const local = v => apTime(v, tz), best = t.actual || t.est || t.sched, d = best - (t.sched || best);
     return `<tr><td>${name}${gate ? ' <small>gate ' + gate + '</small>' : ''}</td><td class="${d >= 900 ? 'late' : ''}"><b>${best ? local(best) : '-'}</b>${t.actual || !best ? '' : ' <small>est.</small>'}</td><td><small>${t.sched && Math.abs(d) >= 60 ? 'scheduled ' + local(t.sched) : ''}</small></td></tr>`; };
   const off = T.off.actual || T.off.est || T.off.sched, on = T.on.actual || T.on.est || T.on.sched, nowT = Date.now() / 1000;
   const span = s => { const m = Math.max(0, Math.floor(s / 60)); return m >= 1440 ? `${Math.floor(m / 1440)} d ${Math.floor(m % 1440 / 60)} h` : m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : m + ' min'; };
-  let h = `<h4>Times${F.aircraft ? ' <small>' + F.aircraft + '</small>' : ''}</h4><table>` + row('Gate departure', T.out, F.gate_out) + row('Takeoff', T.off) + row('Landing', T.on) + row('Gate arrival', T.in, F.gate_in) + '</table>';
+  let h = `<h4>Times${F.aircraft ? ' <small>' + F.aircraft + '</small>' : ''}</h4><table>` + row('Gate departure', T.out, F.gate_out, F.origin.tz) + row('Takeoff', T.off, '', F.origin.tz) + row('Landing', T.on, '', F.destination.tz) + row('Gate arrival', T.in, F.gate_in, F.destination.tz) + '</table><p><small>Times are local to each airport.</small></p>';
   const a = F.avg_delay;
   if (a && a.n > 1) h += `<p><small>Last ${a.n} trips on this route: ${late(a.dep)} leaving, ${late(a.arr)} arriving, on average.</small></p>`;
   const i = F.inbound;
-  if (i && i.from) h += `<h4>Inbound plane</h4><p>Your plane arrives as ${i.ident || 'another flight'} from ${i.from} to ${i.to}. <span class="${i.delay >= 15 ? 'late' : ''}">${i.landed ? 'Landed' : i.status || 'Scheduled'}${i.arr ? ', at the gate ' + local(i.arr) : ''}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
+  if (i && i.from) h += `<h4>Inbound plane</h4><p>Your plane arrives as ${i.ident || 'another flight'} from ${i.from} to ${i.to}. <span class="${i.delay >= 15 ? 'late' : ''}">${i.landed ? 'Landed' : i.status || 'Scheduled'}${i.arr ? ', at the gate ' + apTime(i.arr, F.origin.tz) : ''}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
   el.innerHTML = h;
 }
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
@@ -911,9 +913,10 @@ function drawMe() {
 function syncWatch() { $('watch').hidden = $('watchnote').hidden = $('share').hidden = $('follownote').hidden = true; if (!F) return;
   const no = $('no').value.replace(/\s+/g, '').toUpperCase(), on = (ME.flights || []).some(f => f.flight_no === no && f.date === $('date').value);
   const can = !!(F.access && F.access.watch);   /* watching: Frequent Flyer, or a flight opened with a monthly forecast or a single-flight purchase */
-  $('watch').hidden = !(can || on); $('watchnote').hidden = !F.member || can || on || !!(F.access && F.access.follow);
+  const need = !!F.member && !can && !on && !(F.access && F.access.follow);   /* the free forecast: Watch opens the plans */
+  $('watch').hidden = !(can || on || need); $('watchnote').hidden = !need;
   $('share').hidden = !F.member || !F.callsign; $('share').textContent = 'Share this flight'; $('follownote').hidden = !(F.access && F.access.follow);
-  $('watchwhy').textContent = F.access && F.access.free ? 'This forecast is free. Alerts for this flight, and your next flights, are part of the plans.' : 'Watching flights is part of the paid plans.';
+  $('watchwhy').textContent = F.access && F.access.free ? 'This forecast is free. Watching the flight, with alerts, is part of the plans.' : 'Watching flights is part of the paid plans.';
   $('watch').classList.toggle('on', on); $('watch').textContent = on ? 'Watching this flight ✓' : 'Watch this flight'; }
 /* Share this flight. A watcher's link ("Follow my flight") opens the flight in full for whoever gets it. */
 $('share').onclick = async () => { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = location.origin + '/flight/' + no + '/' + $('date').value + (F.follow ? '?follow=' + F.follow : '');
@@ -947,7 +950,8 @@ $('af').onsubmit = async e => { e.preventDefault(); $('aerr').textContent = '';
   gtag('event', signup ? 'sign_up' : 'login', {method: 'email'});
   $('ap').value = ''; $('auth').close(); await loadMe(); if (afterAuth) afterAuth(); };
 $('unlock').onclick = async () => { $('unlock').disabled = true; $('unlock').textContent = 'Opening the forecast…'; await loadFlight(false, true); $('unlock').disabled = false; if (F && F.member) loadMe(); };   /* the opened flight is now in My flights */
-$('watch').onclick = async () => { if (!ME.email) return openAuth(() => $('watch').click());
+$('watch').onclick = async () => { if (!$('watchnote').hidden) return $('watchnote').querySelector('a').click();   /* no plan: the plans */
+  if (!ME.email) return openAuth(() => $('watch').click());
   const {error} = await sb.from('flights').upsert({flight_no: $('no').value.replace(/\s+/g, '').toUpperCase(), date: $('date').value, origin: $('from').value.toUpperCase().slice(0, 4), destination: $('to').value.toUpperCase().slice(0, 4), arrives: F && F.arr ? new Date(F.arr * 1000).toISOString() : null}, {onConflict: 'user_id,flight_no,date', ignoreDuplicates: true});
   if (!error) { gtag('event', 'flight_watched'); loadMe(); } };
 /* Upgrade links (locked card, track log, watch note) lead to the plans: the website's paywall. */
