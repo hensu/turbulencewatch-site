@@ -30,6 +30,7 @@
 <h1>Your account</h1>
 <meta name="robots" content="noindex">
 <style>
+[hidden]{display:none!important}
 .acard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px;margin:0 0 18px}.acard h2{margin:0 0 12px;font-size:1.15rem}
 .arow{display:flex;justify-content:space-between;gap:16px;padding:9px 0;border-top:1px solid var(--line)}.arow:first-of-type{border-top:0}.arow span{color:var(--muted)}.arow b{text-align:right}
 .abtns{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
@@ -56,12 +57,13 @@ dialog{border:0;border-radius:20px;padding:24px;background:var(--card);color:var
 <section class="acard"><h2>Plan</h2>
   <div class="arow"><span>Plan</span><b id="aplan"></b></div>
   <div class="arow" id="arenewrow"><span>Renews</span><b id="arenew"></b></div>
-  <div class="arow" id="acredrow"><span>Single flight forecasts left</span><b id="acred"></b></div>
+  <div class="arow" id="atriprow" hidden><span>Flights left this month</span><b id="atrip"></b></div>
+  <div class="arow" id="acredrow"><span>Single flights left</span><b id="acred"></b></div>
   <div class="abtns"><button class="ab main" id="amanage" type="button">Manage subscription</button></div>
   <div id="aplans">
     <div class="abill" id="abill"><button data-b="month" type="button">Monthly</button><button class="on" data-b="year" type="button">Annual · save up to 44%</button></div>
     <button class="aprow" type="button" data-plan="single"><i></i><span class="pn"><b>Single flight</b><small>One flight. No subscription.</small></span><span class="pp"><b>$4.99</b><small>one time</small></span></button>
-    <button class="aprow on" type="button" data-plan="trip"><i></i><span class="pn"><b>Traveler</b><small>3 flight forecasts a month</small></span><span class="pp"><b data-month="$5.99" data-year="$39.99">$39.99</b><small data-month="per month" data-year="per year">per year</small></span></button>
+    <button class="aprow on" type="button" data-plan="trip"><i></i><span class="pn"><b>Traveler</b><small>3 flights a month, with tracking and alerts</small></span><span class="pp"><b data-month="$5.99" data-year="$39.99">$39.99</b><small data-month="per month" data-year="per year">per year</small></span></button>
     <button class="aprow" type="button" data-plan="frequent"><i></i><span class="pn"><b>Frequent Flyer</b><small>Unlimited forecasts, watch any flight</small></span><span class="pp"><b data-month="$9.99" data-year="$79.99">$79.99</b><small data-month="per month" data-year="per year">per year</small></span></button>
     <button class="ab main" id="abuy" type="button">Continue with Traveler</button>
   </div>
@@ -97,6 +99,9 @@ const PLAN = {free: 'Free', trip: 'Traveler', frequent: 'Frequent Flyer'};
   $('aplan').textContent = (PLAN[prof.plan] || 'Free') + (paid ? (prof.plan_period === 'year' ? ', yearly' : ', monthly') : '');
   $('arenewrow').hidden = !(paid && prof.plan_renews_at); if (prof.plan_renews_at) $('arenew').textContent = new Date(prof.plan_renews_at).toLocaleDateString(undefined, {year: 'numeric', month: 'long', day: 'numeric'});
   $('acredrow').hidden = !prof.single_credits; $('acred').textContent = prof.single_credits || 0;
+  if (prof.plan === 'trip') {   /* Traveler: 3 flights a calendar month (UTC), the same count the server's limit uses */
+    const {count, error} = await sb.from('flight_access').select('flight_no', {count: 'exact', head: true}).eq('kind', 'trip').gte('created_at', new Date().toISOString().slice(0, 7) + '-01T00:00:00Z');
+    if (!error) { $('atrip').textContent = Math.max(0, 3 - (count || 0)) + ' of 3'; $('atriprow').hidden = false; } }
   const apple = paid && prof.store === 'apple'; $('amanage').hidden = !prof.stripe_customer_id; $('amnote').hidden = !prof.stripe_customer_id && !apple; if (apple) $('amnote').textContent = 'This plan was bought in the iPhone app. To change or cancel it, open Settings on your iPhone, tap your name, then Subscriptions.'; $('amanage').textContent = paid ? 'Manage subscription' : 'Payments and receipts'; $('aplans').hidden = paid;
   { const y = new Date(Date.now() - 864e5); const yd = new Date(y - y.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
     fl = (fl || []).filter(f => f.arrives ? Date.parse(f.arrives) > Date.now() : f.date >= yd); }

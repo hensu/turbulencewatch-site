@@ -314,7 +314,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
       <button id="watch" type="button" hidden>Watch this flight</button>
       <button id="share" type="button" hidden>Share this flight</button>
       <p id="follownote" hidden><small>Shared with you: this flight is free to follow here. <a href="https://apps.apple.com/app/id6843742682">Get the iPhone app</a> for a notification when it lands.</small></p>
-      <p id="watchnote" hidden><small><span id="watchwhy">Watching flights is part of Frequent Flyer and Single flight.</span> <a href="#plans">Upgrade</a></small></p>
+      <p id="watchnote" hidden><small><span id="watchwhy">Watching flights is part of the paid plans.</span> <a href="#plans">Upgrade</a></small></p>
     </section>
     <section class="card fcard" id="morecard"><div id="more" hidden></div></section>
   </div>
@@ -410,7 +410,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
   <div class="bill" id="bill"><button data-b="m" type="button">Monthly</button><button class="on" data-b="y" type="button">Annual · save up to 44%</button></div></div>
 <div class="tiles plans">
   <button class="prow" type="button" data-plan="single" aria-pressed="false"><i></i><span class="pn"><b>Single flight</b><small>One flight. No subscription.</small></span><span class="pp"><b>$4.99</b><small>one time</small></span></button>
-  <button class="prow on" type="button" data-plan="trip" aria-pressed="true"><i></i><span class="pn"><b>Traveler</b><small>3 flight forecasts a month</small></span><span class="pp"><b data-m="$5.99" data-y="$39.99">$39.99</b><small data-m="per month" data-y="per year">per year</small></span></button>
+  <button class="prow on" type="button" data-plan="trip" aria-pressed="true"><i></i><span class="pn"><b>Traveler</b><small>3 flights a month, with tracking and alerts</small></span><span class="pp"><b data-m="$5.99" data-y="$39.99">$39.99</b><small data-m="per month" data-y="per year">per year</small></span></button>
   <button class="prow" type="button" data-plan="frequent" aria-pressed="false"><i></i><span class="pn"><b>Frequent Flyer</b><small>Unlimited forecasts, watch any flight</small></span><span class="pp"><b data-m="$9.99" data-y="$79.99">$79.99</b><small data-m="per month" data-y="per year">per year</small></span></button>
   <button class="buy" id="cont" type="button" data-plan="trip">Continue with Traveler</button>
 </div>
@@ -910,10 +910,10 @@ function drawMe() {
 }
 function syncWatch() { $('watch').hidden = $('watchnote').hidden = $('share').hidden = $('follownote').hidden = true; if (!F) return;
   const no = $('no').value.replace(/\s+/g, '').toUpperCase(), on = (ME.flights || []).some(f => f.flight_no === no && f.date === $('date').value);
-  const can = !!(F.access && F.access.watch);   /* watching: Frequent Flyer, or a flight opened with a single-flight purchase */
+  const can = !!(F.access && F.access.watch);   /* watching: Frequent Flyer, or a flight opened with a monthly forecast or a single-flight purchase */
   $('watch').hidden = !(can || on); $('watchnote').hidden = !F.member || can || on || !!(F.access && F.access.follow);
   $('share').hidden = !F.member || !F.callsign; $('share').textContent = 'Share this flight'; $('follownote').hidden = !(F.access && F.access.follow);
-  $('watchwhy').textContent = F.access && F.access.free ? 'This forecast is free. Alerts for this flight, and your next flights, are part of the plans.' : 'Watching flights is part of Frequent Flyer and Single flight.';
+  $('watchwhy').textContent = F.access && F.access.free ? 'This forecast is free. Alerts for this flight, and your next flights, are part of the plans.' : 'Watching flights is part of the paid plans.';
   $('watch').classList.toggle('on', on); $('watch').textContent = on ? 'Watching this flight ✓' : 'Watch this flight'; }
 /* Share this flight. A watcher's link ("Follow my flight") opens the flight in full for whoever gets it. */
 $('share').onclick = async () => { const no = $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, ''), url = location.origin + '/flight/' + no + '/' + $('date').value + (F.follow ? '?follow=' + F.follow : '');
@@ -946,7 +946,7 @@ $('af').onsubmit = async e => { e.preventDefault(); $('aerr').textContent = '';
   if (!data.session) { $('aerr').textContent = 'Check your email to confirm your account, then sign in.'; return; }
   gtag('event', signup ? 'sign_up' : 'login', {method: 'email'});
   $('ap').value = ''; $('auth').close(); await loadMe(); if (afterAuth) afterAuth(); };
-$('unlock').onclick = async () => { $('unlock').disabled = true; $('unlock').textContent = 'Opening the forecast…'; await loadFlight(false, true); $('unlock').disabled = false; };
+$('unlock').onclick = async () => { $('unlock').disabled = true; $('unlock').textContent = 'Opening the forecast…'; await loadFlight(false, true); $('unlock').disabled = false; if (F && F.member) loadMe(); };   /* the opened flight is now in My flights */
 $('watch').onclick = async () => { if (!ME.email) return openAuth(() => $('watch').click());
   const {error} = await sb.from('flights').upsert({flight_no: $('no').value.replace(/\s+/g, '').toUpperCase(), date: $('date').value, origin: $('from').value.toUpperCase().slice(0, 4), destination: $('to').value.toUpperCase().slice(0, 4), arrives: F && F.arr ? new Date(F.arr * 1000).toISOString() : null}, {onConflict: 'user_id,flight_no,date', ignoreDuplicates: true});
   if (!error) { gtag('event', 'flight_watched'); loadMe(); } };
