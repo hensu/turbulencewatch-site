@@ -77,7 +77,7 @@ details.more{flex-basis:100%;font-size:.9rem;color:var(--muted)}
 details.more summary{cursor:pointer;font-weight:600;padding:6px 0}
 details.more div{display:flex;flex-wrap:wrap;gap:10px;padding-top:6px}
 #status{margin:6px 0 0;font-weight:700;font-size:1.1rem}#hint{margin:14px 0 0;color:var(--muted);font-size:.92rem}
-body[data-flight] main>#how,body[data-flight] main>.how,body[data-flight] main>#us,body[data-flight] main>.maps,body[data-flight] main>#world,body[data-flight] main>#card-world,body[data-flight] main>#offer,body[data-flight] main>.tiles:not(.plans),body[data-flight] main>#colours,body[data-flight] main>.scale,body[data-flight] main>.back{display:none}
+body[data-flight] main>.offair,body[data-flight] main>#how,body[data-flight] main>.how,body[data-flight] main>#us,body[data-flight] main>.maps,body[data-flight] main>#world,body[data-flight] main>#card-world,body[data-flight] main>#offer,body[data-flight] main>.tiles:not(.plans),body[data-flight] main>#colours,body[data-flight] main>.scale,body[data-flight] main>.back{display:none}
 body[data-flight] .herowrap{background:var(--nav)}body[data-flight] .hero{min-height:0;padding:14px 18px;display:block}body[data-flight] .hero h1,body[data-flight] .hero .lede,body[data-flight] #hint:empty{display:none}
 body[data-flight] .hero{padding:8px 18px}body[data-flight] .hero .flight{animation:none;max-width:1100px;margin:0 auto;padding:8px 12px;box-shadow:none;border-radius:16px}
 body[data-flight] #f{align-items:center}body[data-flight] #f>label,body[data-flight] #f>.lab{font-size:0;gap:0}body[data-flight] #f>label input,body[data-flight] #f>.lab input{font-size:1rem;padding-top:8px;padding-bottom:8px;min-height:0}body[data-flight] #f>button{min-height:0;padding:10px 16px;border-radius:12px}
@@ -118,6 +118,10 @@ body[data-flight] details.more:not([open]){flex-basis:auto;margin-left:auto}body
 #segs{margin:10px 0 0;padding:0;list-style:none;font-size:.92rem}
 #segs li{padding:4px 0}
 .dot{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:8px;vertical-align:-1px}
+.offair{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:560px;gap:24px 56px;align-items:center;max-width:1100px;margin:56px auto 0;padding:0 64px;height:560px;overflow:hidden;border-radius:28px;color:#fff;background:linear-gradient(160deg,#0A1A45,#0B4FBF);scroll-margin-top:80px}
+.offair .tag{margin:0 0 14px}.offair h2{margin:0;font-size:clamp(1.7rem,3.2vw,2.6rem);line-height:1.1;letter-spacing:-.025em}.offair p{margin:14px 0 0;font-size:1.1rem;color:#D6E2FA}.offair ul{margin:18px 0 22px;padding:0;list-style:none;display:grid;gap:9px;font-weight:600}.offair li{padding-left:28px;position:relative}.offair li::before{content:"✓";position:absolute;left:0;color:#3DDC84;font-weight:800}.offair small{display:block;margin-top:14px;color:#B9CBEF}
+.offair .ph{width:300px;height:auto;align-self:start;margin-top:48px;border-radius:44px;border:8px solid #050B1C;box-shadow:0 24px 60px rgba(0,0,0,.35)}
+@media(max-width:800px){.offair{grid-template-columns:1fr;grid-template-rows:auto;height:auto;padding:32px 24px 0;margin-top:32px}.offair .ph{width:min(280px,80%);margin:0 auto -220px}}
 .sec{padding:72px 0 24px;scroll-margin-top:40px;text-align:center}
 .sec h2{margin:0 auto;font-size:clamp(1.7rem,3.2vw,2.5rem);line-height:1.1;letter-spacing:-.025em}
 .sec p{margin:14px auto 0;color:var(--muted);font-size:1.15rem;max-width:42rem}
@@ -169,7 +173,7 @@ body:not([data-full]) .mapwrap:hover .open{background:var(--accent);color:var(--
 .back,.fullonly{display:none}
 @media(max-width:640px){body:not([data-full]) :is(#m1,#m2,#m3).map{height:70vw}}
 .maph1{margin:0 0 6px;font-size:clamp(1.5rem,3vw,2.1rem);line-height:1.15;letter-spacing:-.02em}.mapsub{margin:0 0 16px;color:var(--muted);max-width:760px}
-body[data-full] .herowrap,body[data-full] .sec,body[data-full] .how,body[data-full] .tiles,body[data-full] .scale,body[data-full] footer,body[data-full] .open{display:none}
+body[data-full] .herowrap,body[data-full] .offair,body[data-full] .sec,body[data-full] .how,body[data-full] .tiles,body[data-full] .scale,body[data-full] footer,body[data-full] .open{display:none}
 body[data-full] .back{display:inline-block;margin:16px 0 12px;font-weight:700;color:var(--accent);text-decoration:none}
 body[data-full] .fullonly{display:block}
 body[data-full] .maps{display:block}
@@ -295,7 +299,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <div id="ts" hidden></div>
     <div id="found" hidden></div>
   </section>
-  <p class="getapp"><a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a><span>Now on iPhone: flight alerts, offline forecasts and calm music.</span></p>
+  <p class="getapp"><a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a><span>Now on iPhone: tracks your plane in airplane mode, with flight alerts and calm music.</span></p>
 </div>
 </div>
 <div id="flightpage" hidden><div class="fp">
@@ -325,6 +329,15 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 </div></div>
 <main>
 <a class="back" href="/">← Home</a><h1 class="maph1">Turbulence Map USA: Live Turbulence Radar and Forecast</h1><p class="mapsub">Live turbulence map of the United States: current turbulence advisory areas and storm warnings over rain radar, updated through the day. Free, with zoom.</p>
+<section class="offair" id="airplane">
+  <div><span class="tag">In the iPhone app</span>
+    <h2>Tracks your plane in airplane mode</h2>
+    <p>No Wi-Fi on board? Your iPhone's GPS still works. Open your flight and watch the plane move along its route, with the bumps ahead marked in colour.</p>
+    <ul><li>Your real position on the map, no internet needed</li><li>A world map built into the app, so it is never blank</li><li>How long the ride stays smooth, and when bumps are due</li></ul>
+    <a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a>
+    <small>Load your flight before you leave. GPS works best near a window. Your location stays on your phone.</small></div>
+  <img class="ph" src="/assets/airplane-mode.jpg" width="640" height="1391" loading="lazy" alt="The app tracking a flight over the Atlantic with GPS and no internet: smooth for the next 50 minutes, then some bumps">
+</section>
 <div class="sec" id="how"><h2>How we work out your forecast</h2><p>Four things go into every flight forecast.</p></div>
 <div class="how">
   <div><svg class="il" viewBox="0 0 200 200" aria-hidden="true"><circle class="bg" cx="100" cy="100" r="96"/>
