@@ -71,10 +71,12 @@ dialog{border:0;border-radius:20px;padding:24px;background:var(--card);color:var
   <p class="anote" id="aerr" role="alert"></p>
 </section>
 <section class="acard" id="notifications"><h2>Notifications</h2>
-  <p class="anote" style="margin-top:0">For the flights you watch. Notifications are sent to the Turbulence Tracker iPhone app.</p>
+  <p class="anote" style="margin-top:0">For the flights you watch. Notifications are sent to the Turbulence Tracker iPhone app, and by email if you like.</p>
+  <label class="anrow"><span><b>Flight summary</b><small>The day before and about 3 hours before departure, even when nothing has changed.</small></span><input type="checkbox" id="an-summary" checked></label>
   <label class="anrow"><span><b>Delays and cancellations</b><small>A new departure or arrival time, or a cancelled flight.</small></span><input type="checkbox" id="an-delay" checked></label>
   <label class="anrow"><span><b>Turbulence forecast</b><small>When the forecast for your route changes.</small></span><input type="checkbox" id="an-turbulence" checked></label>
   <label class="anrow"><span><b>Gate changes</b><small>A gate is assigned or changed.</small></span><input type="checkbox" id="an-gate" checked></label>
+  <label class="anrow"><span><b>Also send by email</b><small>The same updates, sent to your account's email address.</small></span><input type="checkbox" id="an-email" checked></label>
   <p class="anote" id="anerr" role="alert"></p>
 </section>
 <section class="acard"><h2>Saved flights</h2><div id="aflights"></div></section>
@@ -107,10 +109,10 @@ const PLAN = {free: 'Free', trip: 'Traveler', frequent: 'Frequent Flyer'};
     fl = (fl || []).filter(f => f.arrives ? Date.parse(f.arrives) > Date.now() : f.date >= yd); }
   $('aflights').innerHTML = (fl || []).length ? '' : '<p class="anote" style="margin:0">No upcoming flights. Look up a flight and press "Watch this flight".</p>';
   (fl || []).forEach(f => { const a = document.createElement('a'); a.className = 'afl'; a.href = `/flight/${f.flight_no}/${f.date}`; a.textContent = `${f.flight_no} · ${new Date(f.date + 'T12:00').toLocaleDateString(undefined, {weekday: 'short', month: 'short', day: 'numeric'})}`; $('aflights').append(a); });
-  const {data: np} = await sb.from('alert_prefs').select('delay, turbulence, gate').maybeSingle();
-  ['delay', 'turbulence', 'gate'].forEach(k => { const b = $('an-' + k); if (np) b.checked = np[k];
+  const {data: np} = await sb.from('alert_prefs').select('delay, turbulence, gate, summary, email').maybeSingle();
+  ['delay', 'turbulence', 'gate', 'summary', 'email'].forEach(k => { const b = $('an-' + k); if (np) b.checked = np[k];
     b.onchange = async () => { $('anerr').textContent = '';
-      const {error} = await sb.from('alert_prefs').upsert({user_id: session.user.id, delay: $('an-delay').checked, turbulence: $('an-turbulence').checked, gate: $('an-gate').checked, updated_at: new Date().toISOString()});
+      const {error} = await sb.from('alert_prefs').upsert({user_id: session.user.id, delay: $('an-delay').checked, turbulence: $('an-turbulence').checked, gate: $('an-gate').checked, summary: $('an-summary').checked, email: $('an-email').checked, updated_at: new Date().toISOString()});
       if (error) { b.checked = !b.checked; $('anerr').textContent = 'That could not be saved. Please try again.'; } }; });
   $('astate').hidden = true; $('abody').hidden = false;
   if (location.hash === '#notifications') $('notifications').scrollIntoView();
