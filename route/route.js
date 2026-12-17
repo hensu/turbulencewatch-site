@@ -14,7 +14,7 @@ function when(r){
   return 'Leaving in '+r.ahead+' hours <span>'+d.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})+' your time</span>';}
 fetch(API+'/api/route?from='+box.dataset.from+'&to='+box.dataset.to).then(function(x){return x.json();}).then(function(d){
   if(!d.rides||!d.rides.length){box.innerHTML='<p class="fnote">The forecast for this route is not available right now. Please try again in a few minutes.</p>';return;}
-  var go='/?from='+box.dataset.from+'&to='+box.dataset.to+'#top';
+  var go='/#from='+box.dataset.from+'&to='+box.dataset.to;   /* after #, so Google does not count each route as a copy of the home page */
   box.innerHTML=d.rides.slice(0,1).map(function(r){
     return '<div class="ride"><div class="top"><div>'+when(r)+'</div><span>'+words(r)+'</span></div><div class="strip" role="img" aria-label="'+words(r)+'">'+
       r.levels.map(function(l){return '<i style="background:'+COL[l]+'"></i>';}).join('')+'</div><div class="ends"><span>'+box.dataset.from+'</span><span>'+box.dataset.to+'</span></div></div>';}).join('')+
