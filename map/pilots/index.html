@@ -778,10 +778,22 @@ function drawMore() {
   if (a && a.n > 1) h += `<p><small>Last ${a.n} trips on this route: ${late(a.dep)} leaving, ${late(a.arr)} arriving, on average.</small></p>`;
   /* The plane flying in, looked up only when asked for (one more paid lookup), for someone who may watch this flight. */
   const i = (F.inbound_id && PLANE[F.inbound_id]) || F.inbound, as = i && (i.ident || 'another flight');
-  if (i && i.from) h += `<h4>Where is my plane?</h4><p>${i.landed ? `Your plane has landed at ${i.to}. It came in as ${as} from ${i.from}.` : i.left === false ? `Your plane is still at ${i.from}. It flies to ${i.to} as ${as}.` : `Your plane is on its way from ${i.from} to ${i.to} as ${as}.`} <span class="${i.delay >= 15 ? 'late' : ''}">${i.arr ? (i.landed ? 'At' : 'Due at') + ' the gate ' + apTime(i.arr, F.origin.tz) : i.status || 'Scheduled'}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
+  if (i && i.from) h += `<h4>Where is my plane?</h4><p>${i.landed ? `Your plane has landed at ${i.to}. It came in as ${as} from ${i.from}.` : i.left === false ? `Your plane is still at ${i.from}. It flies to ${i.to} as ${as}.` : `Your plane is on its way from ${i.from} to ${i.to} as ${as}.`} <span class="${i.delay >= 15 ? 'late' : ''}">${i.arr ? (i.landed ? 'At' : 'Due at') + ' the gate ' + apTime(i.arr, F.origin.tz) : i.status || 'Scheduled'}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>` +
+    (i.origin && i.destination ? `<p><small>${[i.dep ? (i.left ? 'Left ' : 'Leaves ') + i.from + ' ' + apTime(i.dep, i.origin.tz) + ' local' : '', i.aircraft || '', i.reg ? 'tail number ' + i.reg : '', 'Shown on the map above as a dashed line' + (i.in_air && !i.live ? ' (position estimated from its take-off and landing times)' : '')].filter(Boolean).join(' · ')}.</small></p>` : '');
   else if (F.inbound_id && (F.access || {}).watch) h += `<p><button type="button" class="buy2" id="plane" onclick="wherePlane(this)">Where is my plane?</button>${PLANE[F.inbound_id] === null ? ' <small>The airline has not said where this plane is yet. Try again closer to departure.</small>' : ''}</p>`;
   el.innerHTML = h;
+  drawPlane();
 }
+/* The plane flying in, on the flight's map: its route as a dashed line and where it is now. */
+const gIn = L.layerGroup().addTo(m4); let fitIn = '';
+function drawPlane() { gIn.clearLayers(); const i = F && F.inbound_id && PLANE[F.inbound_id]; if (!i || !i.origin || !i.destination) return;
+  const a = [i.origin.latitude, i.origin.longitude], b = [i.destination.latitude, i.destination.longitude], nowT = Date.now() / 1000;
+  const fr = i.off && i.on > i.off ? Math.min(.98, Math.max(.02, (nowT - i.off) / (i.on - i.off))) : 0;
+  const here = i.landed ? b : i.in_air ? (i.live ? [i.live.lat, i.live.lon] : gc(a, b, fr)) : a;
+  const pts = Array.from({length: 41}, (_, k) => X(gc(a, b, k / 40)));
+  L.polyline(pts, {color: '#5b6b8c', weight: 2.5, dashArray: '6 7'}).addTo(gIn);
+  L.marker(X(here), {zIndexOffset: 400, icon: L.divIcon({className: 'plane', html: '✈', iconSize: [22, 22]})}).addTo(gIn).bindTooltip(`Your plane, flying in as ${i.ident || 'another flight'}`);
+  if (fitIn !== F.inbound_id) { fitIn = F.inbound_id; m4.fitBounds(L.latLngBounds(pts).extend(m4.getBounds()), {padding: [16, 16]}); } }
 const PLANE = {};
 async function wherePlane(b) { if (!F || !F.inbound_id) return; b.disabled = true; b.textContent = 'Finding your plane…'; gtag('event', 'where_is_my_plane');
   const id = F.inbound_id; let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}
