@@ -779,7 +779,7 @@ function drawMore() {
   /* The plane flying in, looked up only when asked for (one more paid lookup), for someone who may watch this flight. */
   const i = (F.inbound_id && PLANE[F.inbound_id]) || F.inbound, as = i && (i.ident || 'another flight');
   if (i && i.from) h += `<h4>Where is my plane?</h4><p>${i.stage === 'scheduled' ? `Your plane has not left ${i.from} yet. It flies to ${i.to} as ${as}.` : i.stage === 'taxi_out' ? `Your plane has left the gate at ${i.from} and is taxiing to the runway. It flies to ${i.to} as ${as}.` : i.stage === 'air' ? `Your plane is in the air, flying from ${i.from} to ${i.to} as ${as}.` : i.stage === 'taxi_in' ? `Your plane has landed at ${i.to} and is taxiing to the gate. It came in as ${as} from ${i.from}.` : i.stage === 'arrived' ? `Your plane is at the gate at ${i.to}. It came in as ${as} from ${i.from}.` : i.landed ? `Your plane has landed at ${i.to}. It came in as ${as} from ${i.from}.` : i.left === false ? `Your plane is still at ${i.from}. It flies to ${i.to} as ${as}.` : `Your plane is on its way from ${i.from} to ${i.to} as ${as}.`} <span class="${i.delay >= 15 ? 'late' : ''}">${i.arr ? (i.landed ? 'At' : 'Due at') + ' the gate ' + apTime(i.arr, F.origin.tz) : i.status || 'Scheduled'}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>` +
-    (i.origin && i.destination ? `<p><small>${[i.out ? 'Left the gate at ' + i.from + ' ' + apTime(i.out, i.origin.tz) + ' local' : i.dep ? 'Leaves the gate at ' + i.from + ' ' + apTime(i.dep, i.origin.tz) + ' local (planned)' : '', i.off && i.stage !== 'scheduled' && i.stage !== 'taxi_out' ? 'Took off ' + apTime(i.off, i.origin.tz) + ' local' : '', i.landed_at ? 'Landed ' + apTime(i.landed_at, i.destination.tz) + ' local' : '', i.aircraft || '', i.reg ? 'tail number ' + i.reg : '', 'Shown on the map above as a dashed line' + (i.in_air && !i.live ? ' (position estimated from its take-off and landing times)' : '')].filter(Boolean).join(' · ')}.</small></p>` : '');
+    (i.origin && i.destination ? `<p><small>${[i.out ? 'Left the gate at ' + i.from + ' ' + apTime(i.out, i.origin.tz) + ' local' : i.dep ? 'Leaves the gate at ' + i.from + ' ' + apTime(i.dep, i.origin.tz) + ' local (planned)' : '', i.off && i.stage !== 'scheduled' && i.stage !== 'taxi_out' ? 'Took off ' + apTime(i.off, i.origin.tz) + ' local' : '', i.landed_at ? 'Landed ' + apTime(i.landed_at, i.destination.tz) + ' local' : '', i.aircraft || '', i.reg ? 'tail number ' + i.reg : '', 'Shown on the map above: solid where it has flown, dashed where it is still to fly' + (i.in_air && !i.live ? ' (position estimated from its take-off and landing times)' : i.in_air && i.live.alt ? ' (tracked at ' + (Math.round(i.live.alt / 100) * 100).toLocaleString() + ' ft)' : '')].filter(Boolean).join(' · ')}.</small></p>` : '');
   else if (F.inbound_id && (F.access || {}).watch) h += `<p><button type="button" class="buy2" id="plane" onclick="wherePlane(this)">Where is my plane?</button>${PLANE[F.inbound_id] === null ? ' <small>The airline has not said where this plane is yet. Try again closer to departure.</small>' : ''}</p>`;
   el.innerHTML = h;
   drawPlane();
@@ -790,8 +790,12 @@ function drawPlane() { gIn.clearLayers(); const i = F && F.inbound_id && PLANE[F
   const a = [i.origin.latitude, i.origin.longitude], b = [i.destination.latitude, i.destination.longitude], nowT = Date.now() / 1000;
   const fr = i.off && i.on > i.off ? Math.min(.98, Math.max(.02, (nowT - i.off) / (i.on - i.off))) : 0;
   const here = i.landed ? b : i.in_air ? (i.live ? [i.live.lat, i.live.lon] : gc(a, b, fr)) : a;
-  const pts = Array.from({length: 41}, (_, k) => X(gc(a, b, k / 40)));
-  L.polyline(pts, {color: '#5b6b8c', weight: 2.5, dashArray: '6 7'}).addTo(gIn);
+  const tr = (i.track || []).filter(p => p[0] != null).map(p => [p[0], p[1]]), real = tr.length > 1 && (i.in_air || i.landed);
+  /* Flown: the path as it was really tracked (solid). Still to fly: straight on to the airport (dashed). */
+  const rest = i.landed && real ? [] : Array.from({length: 41}, (_, k) => X(gc(real ? here : a, b, k / 40)));
+  const flown = real ? tr.concat(i.landed ? [] : [here]).map(p => X(p)) : [], pts = flown.concat(rest);
+  if (flown.length) L.polyline(flown, {color: '#5b6b8c', weight: 2.5}).addTo(gIn);
+  if (rest.length) L.polyline(rest, {color: '#5b6b8c', weight: 2.5, dashArray: '6 7'}).addTo(gIn);
   L.marker(X(here), {zIndexOffset: 400, icon: L.divIcon({className: 'plane', html: '✈', iconSize: [22, 22]})}).addTo(gIn).bindTooltip(`Your plane, flying in as ${i.ident || 'another flight'}`);
   if (fitIn !== F.inbound_id) { fitIn = F.inbound_id; m4.fitBounds(L.latLngBounds(pts).extend(m4.getBounds()), {padding: [16, 16]}); } }
 const PLANE = {};
