@@ -776,10 +776,17 @@ function drawMore() {
   let h = `<h4>Times${F.aircraft ? ' <small>' + F.aircraft + '</small>' : ''}</h4><table>` + row('Gate departure', T.out, F.gate_out, F.origin.tz) + row('Takeoff', T.off, '', F.origin.tz) + row('Landing', T.on, '', F.destination.tz) + row('Gate arrival', T.in, F.gate_in, F.destination.tz) + '</table><p><small>Times are local to each airport.</small></p>';
   const a = F.avg_delay;
   if (a && a.n > 1) h += `<p><small>Last ${a.n} trips on this route: ${late(a.dep)} leaving, ${late(a.arr)} arriving, on average.</small></p>`;
-  const i = F.inbound;
-  if (i && i.from) h += `<h4>Inbound plane</h4><p>Your plane arrives as ${i.ident || 'another flight'} from ${i.from} to ${i.to}. <span class="${i.delay >= 15 ? 'late' : ''}">${i.landed ? 'Landed' : i.status || 'Scheduled'}${i.arr ? ', at the gate ' + apTime(i.arr, F.origin.tz) : ''}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
+  /* The plane flying in, looked up only when asked for (one more paid lookup), for someone who may watch this flight. */
+  const i = (F.inbound_id && PLANE[F.inbound_id]) || F.inbound, as = i && (i.ident || 'another flight');
+  if (i && i.from) h += `<h4>Where is my plane?</h4><p>${i.landed ? `Your plane has landed at ${i.to}. It came in as ${as} from ${i.from}.` : i.left === false ? `Your plane is still at ${i.from}. It flies to ${i.to} as ${as}.` : `Your plane is on its way from ${i.from} to ${i.to} as ${as}.`} <span class="${i.delay >= 15 ? 'late' : ''}">${i.arr ? (i.landed ? 'At' : 'Due at') + ' the gate ' + apTime(i.arr, F.origin.tz) : i.status || 'Scheduled'}${i.delay >= 10 ? ', ' + i.delay + ' min late' : ''}.</span></p>`;
+  else if (F.inbound_id && (F.access || {}).watch) h += `<p><button type="button" class="buy2" id="plane" onclick="wherePlane(this)">Where is my plane?</button>${PLANE[F.inbound_id] === null ? ' <small>The airline has not said where this plane is yet. Try again closer to departure.</small>' : ''}</p>`;
   el.innerHTML = h;
 }
+const PLANE = {};
+async function wherePlane(b) { if (!F || !F.inbound_id) return; b.disabled = true; b.textContent = 'Finding your plane…'; gtag('event', 'where_is_my_plane');
+  const id = F.inbound_id; let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}
+  try { const r = await (await fetch(API + '/api/flight/inbound?no=' + encodeURIComponent($('no').value) + '&date=' + encodeURIComponent($('date').value) + '&id=' + encodeURIComponent(id), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {})).json(); PLANE[id] = r.inbound || null; } catch (e) { PLANE[id] = null; }
+  drawFlight(); }
 async function loadWeather() { const w = await (await fetch(API + '/api/weather')).json(); if (w.areas) { W = w; drawMaps(); drawFlight(); } }
 let asked = 0, AUTO = false;   /* AUTO: the link had no date, so the server picks the flight in the air now, else the nearest one */
 /* The signature from a link someone sent, while the page still shows that flight and day. */
@@ -787,7 +794,7 @@ let FOLLOW = null;
 const followArg = () => FOLLOW && FOLLOW.no === $('no').value.toUpperCase().replace(/[^A-Z0-9]/g, '') && FOLLOW.date === $('date').value && !AUTO ? '&follow=' + FOLLOW.sig : '';
 async function loadFlight(fit, unlock) {
   let tok = null; try { tok = (await sb.auth.getSession()).data.session.access_token; } catch (e) {}   /* members get the full data; the server checks the account */
-  const mine = ++asked, r0 = await lookup(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : '') + followArg(), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {});
+  const mine = ++asked, r0 = await lookup(API + '/api/flight?no=' + encodeURIComponent($('no').value) + '&from=' + encodeURIComponent(ap('from')) + '&to=' + encodeURIComponent(ap('to')) + '&date=' + (AUTO ? '' : encodeURIComponent($('date').value)) + (unlock ? '&unlock=1' : '') + '&inbound=tap' + followArg(), tok ? {headers: {Authorization: 'Bearer ' + tok}} : {});
   if (mine !== asked) return;   // a newer search has started
   const r = r0; $('hint').textContent = ''; if (r.ident) $('no').value = r.ident; var wasAuto = AUTO && !!r.day; if (wasAuto) $('date').value = r.day; AUTO = false; const kind = $('from').value ? 'route' : 'number'; if (r.error) { gtag('event', 'flight_searched', {result: 'not found', kind}); $('hint').textContent = r.error; $('flightpage').hidden = true; $('sub').textContent = ''; $('notes').innerHTML = ''; $('segs').innerHTML = ''; $('more').hidden = true; $('bar').hidden = $('ticks').hidden = true; return; }
   const keep = F && F.timer; F = {...r, dep: r.dep || new Date($('date').value + 'T' + $('time').value).getTime() / 1000, timer: keep};
