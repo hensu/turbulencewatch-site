@@ -670,9 +670,9 @@ function planHead() { const who = F && F.origin && F.destination && !F.member ? 
   $('planh').textContent = who ? `Will ${who} from ${F.origin.iata_code || F.origin.icao_code} to ${F.destination.iata_code || F.destination.icao_code} be bumpy?` : 'Will your next flight be bumpy?'; }
 function drawLock() { planHead(); const a = (F && F.access) || {}, u = $('unlock');
   u.hidden = !a.offer; $('upgrade').hidden = !!a.offer;
-  if (a.offer) u.textContent = a.offer === 'trip' ? `Use 1 of your ${a.left} forecasts left this month` : 'Use your single-flight purchase on this flight';
+  if (a.offer) u.textContent = 'Add this flight';
   $('lockh').textContent = a.plan === 'trip' && !a.offer ? 'You have used your 3 forecasts for this month' : 'The full forecast is part of the paid plans';
-  $('upgrade').textContent = a.plan === 'trip' ? 'Upgrade to Frequent Flyer' : 'Upgrade'; }
+  $('upgrade').textContent = a.plan === 'trip' ? 'Upgrade to Frequent Flyer' : 'Subscribe'; }
 /* The flight header: airline, status, both airports with local times, and how far along it is. */
 function drawHead() {
   const T = F.times || {}, o = F.origin, d = F.destination, nowT = Date.now() / 1000;
