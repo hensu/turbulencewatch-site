@@ -700,7 +700,7 @@ function drawHead() {
     <div class="fh-ref"><button type="button" id="refresh" onclick="this.disabled = true; this.textContent = 'Refreshing…'; loadFlight(false)">Refresh</button><small>Updated ${new Date().toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'})}</small></div></div>
     <div class="fh-ends"><div><div class="code">${o.iata_code}</div><div class="city">${o.city || o.name || ''}</div>${gate(air || done ? 'left' : 'leaving from', F.gate_out, F.terminal_out)}<div class="ap">${o.name || ''}</div><div class="day">${dayOf(out, o.tz)}</div><div class="tm">${clock(out, o.tz)}${diff(T.out)}</div></div>
     <div><div class="code">${d.iata_code}</div><div class="city">${d.city || d.name || ''}</div>${gate(done ? 'arrived at' : 'arriving at', F.gate_in, F.terminal_in)}<div class="ap">${d.name || ''}</div><div class="day">${dayOf(inn, d.tz)}</div><div class="tm">${diff(T.in)}${clock(inn, d.tz)}</div></div></div>
-    <div class="fh-line"><i style="width:${fr * 100}%"></i><b style="left:0"></b><b class="end"></b>${air ? `<span style="left:${fr * 100}%">✈</span>` : ''}</div>
+    <div class="fh-line"><i style="width:${fr * 100}%"></i>${done ? '' : '<b class="end"></b>'}<span style="left:${fr * 100}%">✈</span></div>
     <div class="fh-stats"><div>${air ? `<em>${span(nowT - off)} elapsed</em><br>${Math.round(mi * fr).toLocaleString()} mi flown` : done ? '<em>Arrived</em>' : `<em>Leaves in ${span(out - nowT)}</em>`}</div>
     <div><b>${span(inn - out)}</b> total travel time${air || done ? '' : '<br>' + mi.toLocaleString() + ' mi'}</div>
     <div>${air ? `<em>${span(inn - nowT)} remaining</em><br>${Math.round(mi * (1 - fr)).toLocaleString()} mi to go` : ''}</div></div>` +
