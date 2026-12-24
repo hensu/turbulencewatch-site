@@ -191,7 +191,7 @@ dialog::backdrop{background:rgba(6,13,26,.55);backdrop-filter:blur(4px)}
 .aerr{margin:0;color:var(--sev);font-weight:600;font-size:.9rem;min-height:1.2em}
 #af .x{position:absolute;right:14px;top:12px;background:transparent;color:var(--muted);border:0;font-size:1.6rem;min-height:0;padding:4px 10px}
 #mine{margin-top:14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:.85rem;color:var(--muted);font-weight:600}
-.getapp{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:18px 0 0;font-weight:600;font-size:.95rem}.appstore{display:inline-flex}.appstore img{display:block;height:50px;width:auto}footer .fbrand .appstore{margin-top:12px;display:inline-block;width:150px}footer .fbrand .appstore img{width:150px;height:50px}
+.getapp{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;margin:18px 0 0;font-weight:600;font-size:.95rem}.appstore{display:inline-flex}header .hbadge img{height:38px}.appstore img{display:block;height:50px;width:auto}footer .fbrand .appstore{margin-top:12px;display:inline-block;width:150px}footer .fbrand .appstore img{width:150px;height:50px}
 #mine .bell{display:inline-flex;padding:7px;border-radius:999px;background:var(--chip);color:var(--chipink)}
 #mine .fl{display:inline-flex;align-items:center;background:var(--chip);color:var(--chipink);border-radius:999px;font-weight:700}
 #mine .fl button{background:transparent;border:0;color:inherit;font-weight:700;padding:8px 4px 8px 13px}
@@ -210,7 +210,8 @@ dialog::backdrop{background:rgba(6,13,26,.55);backdrop-filter:blur(4px)}
 @media(max-width:900px){.tiles.plans{grid-template-columns:1fr;max-width:520px}}
 @media(max-width:1000px){.bar{gap:6px 10px;padding:10px 14px}.brand{flex:1}
   nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:0 -6px}nav::-webkit-scrollbar{display:none}nav a{white-space:nowrap;padding:8px 10px;font-size:.9rem}}
-@media(max-width:760px){.brand{font-size:1.08rem}.bar>.pill{display:none}.ghost{padding:9px 8px}
+@media(max-width:380px){.brand{font-size:.95rem!important;gap:7px}header .hbadge img{height:27px!important}}
+@media(max-width:760px){.brand{font-size:1.08rem}header .hbadge img{height:30px}.bar>.pill{display:none}.ghost{padding:9px 8px}
   #f>label,#f>.lab,#f>button,#f>details{flex:1 1 100%;min-width:0}#f input{width:100%;box-sizing:border-box;min-width:0}#f .nobox input{flex:1}input#num,input#from,input#to{width:100%}
   .bill{display:flex}.bill button{flex:1;padding:11px 4px;font-size:.82rem;white-space:nowrap}.sec{scroll-margin-top:110px;padding-top:48px}
   .fh-top{flex-wrap:wrap;gap:12px}.fh-top>div:not(.fh-ref){flex:1;min-width:0}.fh-ref{flex:0 0 100%;display:flex;align-items:center;gap:10px;margin:0;text-align:left}.fh-ref small{margin:0}
@@ -264,6 +265,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
 <header><div class="bar">
   <a class="brand" href="/#top"><svg aria-hidden="true" width="34" height="34" viewBox="0 0 30 30"><defs><linearGradient id="twg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#123A8C"/><stop offset="1" stop-color="#071B45"/></linearGradient></defs><rect x=".5" y=".5" width="29" height="29" rx="7.5" fill="url(#twg)" stroke="#fff" stroke-opacity=".28"/><path d="M0,-250 C22,-250 34,-215 34,-170 L34,-50 L250,85 L250,125 L34,62 L34,165 L100,215 L100,245 L0,220 L-100,245 L-100,215 L-34,165 L-34,62 L-250,125 L-250,85 L-34,-50 L-34,-170 C-34,-215 -22,-250 0,-250 Z" fill="#fff" transform="translate(16.86 13.14) rotate(45) scale(.042)"/></svg>Turbulence Tracker</a>
   <nav><a href="/map/us/">US map</a><a href="/map/world/">World map</a><a href="/routes/">Routes</a><a href="/#how">How it works</a><a href="/blog/">Guides</a><a href="/#plans">Plans</a></nav>
+  <a class="appstore hbadge" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="114" height="38"></a>
   <button class="ghost" id="acct" type="button">Sign in</button>
   <a class="pill" href="/#top">Check my flight</a>
 </div></header>
@@ -300,7 +302,6 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <div id="ts" hidden></div>
     <div id="found" hidden></div>
   </section>
-  <p class="getapp"><a class="appstore" href="https://apps.apple.com/us/app/turbulencewatch-flight-status/id6843742682"><img src="/assets/app-store-badge.svg" alt="Download on the App Store" width="150" height="50"></a><span>Now on iPhone: tracks your plane in airplane mode, with flight alerts and calm music.</span></p>
 </div>
 </div>
 <div id="flightpage" hidden><div class="fp">
