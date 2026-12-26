@@ -373,6 +373,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <div class="mapwrap"><div id="m1" class="map"></div><a class="open" href="/map/us/">Open map</a></div>
     <div class="foot">
       <span class="hours" id="hours"></span>
+      <span class="hours" id="alts"></span>
       <span><i class="sw" style="background:var(--sev)"></i><b>Significant</b></span>
       <span><i class="sw" style="background:var(--mod)"></i>Moderate, 18,000 ft and above</span>
       <span><i class="sw" style="background:var(--low)"></i>Moderate, below 18,000 ft</span>
@@ -385,6 +386,7 @@ footer{background:var(--nav);color:#C5D5F2;margin-top:88px;font-size:.92rem}
     <h3>Pilot reports (PIREPs)</h3>
     <div class="mapwrap"><div id="m2" class="map"></div><a class="open" href="/map/pilots/">Open map</a></div>
     <div class="foot pf" id="pf" title="Click a rating to hide or show those reports">
+      <span class="hours" id="palts"></span>
       <span data-k="smooth" style="color:var(--smooth)"><b>∅</b> Smooth</span><span data-k="light" style="color:var(--light)"><b>⌃</b> Light</span>
       <span data-k="moderate" style="color:var(--mod)"><b>⌃</b> Moderate</span><span data-k="severe" style="color:var(--sev)"><b>⌃</b> Severe</span>
       <span data-k="extreme" style="color:var(--ext)"><b>⌃</b> Extreme</span><span>Number = altitude in hundreds of feet. Click a rating to hide it.</span>
@@ -512,7 +514,9 @@ function drawWorldSig() {
 $('wkinds').onclick = e => { if (e.target.dataset.k) { wKind = e.target.dataset.k; drawWorld(); } };
 $('wlevels').onclick = e => { if (e.target.dataset.v) { wLevel = e.target.dataset.v; drawWorld(); } };
 $('whours').onclick = e => { if (e.target.dataset.a) { wAhead = +e.target.dataset.a; drawWorld(); } };
-let W = null, F = null, viewHour = 0;
+let W = null, F = null, viewHour = 0, viewAlt = 0;      /* viewAlt: altitude picked on the US and pilot maps, hundreds of feet; 0 = all */
+const ALTS = [0, 140, 180, 240, 270, 300, 340, 390, 450];
+const atAlt = x => !viewAlt || (x.base <= viewAlt && viewAlt <= x.top && !/LLWS|SFC_WND/.test(x.kind));      /* wind shear and surface wind are near the ground */
 const hiddenReports = new Set();
 drawWorld(); setInterval(drawWorld, 1800000);
 /* Live US rain radar (NEXRAD mosaic from Iowa State Mesonet, free, no key). It shows now, not the forecast hours. */
@@ -537,31 +541,34 @@ function nearestSnap(t) { const s = snapshots(); return s.reduce((b, v) => Math.
 function drawMaps() {
   const t = W.now + viewHour * 3600, snap = nearestSnap(t);
   gArea.clearLayers();
-  W.areas.filter(a => Date.parse(a.valid) / 1000 === snap).forEach(a => {
+  W.areas.filter(a => Date.parse(a.valid) / 1000 === snap && atAlt(a)).forEach(a => {
     const [c, name] = AREA[a.kind];
     L.polygon(a.pts, {color: c, weight: 2, fillOpacity: .13}).addTo(gArea)
       .bindTooltip(`${name}: ${a.base ? a.base * 100 + ' ft' : 'ground'} to ${a.top * 100} ft`);
   });
-  W.sigmets.filter(s => s.from <= t && t <= s.to).forEach(s =>
+  W.sigmets.filter(s => s.from <= t && t <= s.to && atAlt(s)).forEach(s =>
     L.polygon(s.pts, {color: css('--sev'), weight: 2, fillOpacity: .18}).addTo(gArea)
       .bindTooltip(s.kind === 'CONVECTIVE' ? 'Thunderstorm area' : 'Significant turbulence'));
   $('valid').textContent = snap ? 'Advisories valid ' + utc(snap) + ' on ' + utcDate(snap) : 'No advisories loaded';
   $('hours').innerHTML = [0, 3, 6, 9].map(h => `<button type="button" class="${h === viewHour ? 'on' : ''}" data-h="${h}">${h ? '+' + h + 'h' : 'Now'}</button>`).join(' ');
+  $('alts').innerHTML = $('palts').innerHTML = ALTS.map(a => `<button type="button" class="${a === viewAlt ? 'on' : ''}" data-a="${a}">${a ? (a * 100).toLocaleString('en-US') + ' ft' : 'All altitudes'}</button>`).join(' ');
   gPirep.clearLayers();
   W.pireps.forEach(p => {
     const k = PIREP.find(x => x[0].test(p.tb)); if (!k || hiddenReports.has(k[3])) return;
+    if (viewAlt && !(p.fl != null && Math.abs(p.fl - viewAlt) <= 30)) return;      /* within 3,000 ft of the altitude picked */
     L.marker([p.lat, p.lon], {icon: L.divIcon({className: 'pr', iconSize: [34, 26],
       html: `<span style="color:${css(k[1])}">${k[2]}<small>${p.fl ?? ''}</small></span>`})}).addTo(gPirep)
       .bindTooltip(`${k[3]} at ${p.fl ? p.fl * 100 + ' ft' : 'unknown altitude'}, ${utc(p.t)} on ${utcDate(p.t)}`);
   });
   const ts = W.pireps.map(p => p.t);
   drawWorldSig();
-  $('pvalid').textContent = ts.length ? `Reports from ${utc(Math.min(...ts))} to ${utc(Math.max(...ts))} on ${utcDate(Math.max(...ts))}` : '';
+  $('pvalid').textContent = (ts.length ? `Reports from ${utc(Math.min(...ts))} to ${utc(Math.max(...ts))} on ${utcDate(Math.max(...ts))}` : '') + (viewAlt ? `. Showing reports within 3,000 ft of ${(viewAlt * 100).toLocaleString('en-US')} ft.` : '');
 }
 $('pf').onclick = e => { const el = e.target.closest('[data-k]'); if (!el || !W) return;
   hiddenReports.has(el.dataset.k) ? hiddenReports.delete(el.dataset.k) : hiddenReports.add(el.dataset.k);
   el.classList.toggle('off', hiddenReports.has(el.dataset.k)); drawMaps(); };
 $('hours').onclick = e => { if (e.target.dataset.h) { viewHour = +e.target.dataset.h; drawMaps(); } };
+$('alts').onclick = $('palts').onclick = e => { if (e.target.dataset.a) { viewAlt = +e.target.dataset.a; drawMaps(); } };
 
 /* ---------- flight ---------- */
 const R = 6371, rad = d => d * Math.PI / 180, deg = r => r * 180 / Math.PI;
@@ -1004,7 +1011,7 @@ document.addEventListener('click', e => { const a = e.target.closest && e.target
   if (a.closest('#lock, .tlock, #watchnote')) { gtag('event', 'upgrade_tapped', {source: a.closest('#watchnote') ? 'watch' : a.closest('.tlock') ? 'track' : 'flight'}); gtag('event', 'paywall_opened'); } });
 loadMe();
 /* Which map controls people use. */
-[['hours', 'us'], ['wkinds', 'world'], ['wlevels', 'world'], ['whours', 'world']].forEach(([id, map]) => { const el = $(id); if (el) el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gtag('event', 'map_option', {map, option: b.textContent.trim().toLowerCase()}); }); });
+[['hours', 'us'], ['alts', 'us'], ['palts', 'pilots'], ['wkinds', 'world'], ['wlevels', 'world'], ['whours', 'world']].forEach(([id, map]) => { const el = $(id); if (el) el.addEventListener('click', e => { const b = e.target.closest('button'); if (b) gtag('event', 'map_option', {map, option: b.textContent.trim().toLowerCase()}); }); });
 document.querySelectorAll('[data-k]').forEach(el => { if (!el.closest('#wkinds')) el.addEventListener('click', () => gtag('event', 'map_option', {map: 'pilots', option: el.dataset.k})); });
 if ('IntersectionObserver' in window) { const seen = new Set(), io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting && !seen.has(e.target.id)) { seen.add(e.target.id); gtag('event', e.target.id === 'plans' ? 'plans_viewed' : 'map_viewed', e.target.id === 'plans' ? {} : {map: e.target.id}); } }), {threshold: .15});
   ['us', 'pilots', 'world', 'plans'].forEach(id => { const el = $(id); if (el) io.observe(el); }); }
